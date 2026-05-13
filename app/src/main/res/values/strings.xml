@@ -1,0 +1,72 @@
+<resources>
+    <string name="app_name">NeWork</string>
+
+    <string name="posts">Посты</string>
+    <string name="events">События</string>
+    <string name="users">Пользователи</string>
+
+    <string name="post_details">Пост</string>
+    <string name="event_details">Встреча</string>
+    <string name="user_details">Пользователь</string>
+
+    <string name="sign_in">Вход</string>
+    <string name="sign_up">Регистрация</string>
+    <string name="profile">Профиль</string>
+    <string name="sign_out">Выход</string>
+
+    <string name="add_post">Создать пост</string>
+    <string name="add_event">Создать событие</string>
+
+    <string name="sign_in_stub">Экран входа будет добавлен позже</string>
+    <string name="sign_up_stub">Экран регистрации будет добавлен позже</string>
+
+    <string name="card_menu">Меню карточки</string>
+    <string name="edit">Редактировать</string>
+    <string name="remove">Удалить</string>
+    <string name="like">Лайк</string>
+    <string name="share">Поделиться</string>
+    <string name="attachment">Вложение</string>
+    <string name="link">Ссылка</string>
+
+    <string name="attachment_image">Фото</string>
+    <string name="attachment_video">Видео</string>
+    <string name="attachment_audio">Аудио</string>
+
+    <string name="event_datetime_format">Дата проведения: %1$s</string>
+    <string name="event_type_online">Тип события: online</string>
+    <string name="event_type_offline">Тип события: offline</string>
+    <string name="event_type_online_short">Online</string>
+    <string name="event_type_offline_short">Offline</string>
+
+    <string name="auth_required_title">Требуется авторизация</string>
+    <string name="auth_required_post_message">Чтобы создать пост, войдите или зарегистрируйтесь.</string>
+    <string name="auth_required_event_message">Чтобы создать событие, войдите или зарегистрируйтесь.</string>
+    <string name="cancel">Отмена</string>
+
+    <string name="likers">Лайки</string>
+    <string name="mentioned">Отмечены</string>
+    <string name="speakers">Спикеры</string>
+    <string name="participants">Участники</string>
+
+    <string name="share_content_empty">Нет данных для отправки</string>
+
+    <string name="mentioned_users_format">Упомянутые пользователи: %1$s</string>
+    <string name="no_mentioned_users">нет</string>
+    <string name="author_job_format">Последнее место работы: %1$s</string>
+    <string name="looking_for_job">В поиске работы</string>
+    <string name="map_marker_format">Карта с маркером\n%1$.6f, %2$.6f</string>
+    <string name="no_coordinates">Координаты не указаны</string>
+
+    <string name="participants_format">Участники: %1$s</string>
+    <string name="speakers_format">Спикеры: %1$s</string>
+
+    <string name="post_added_locally">Тестовый пост добавлен</string>
+    <string name="post_edited_locally">Пост изменён локально</string>
+    <string name="post_removed_locally">Пост удалён локально</string>
+
+    <string name="event_added_locally">Тестовое событие добавлено</string>
+    <string name="event_edited_locally">Событие изменено локально</string>
+    <string name="event_removed_locally">Событие удалено локально</string>
+
+    <string name="user_details_stub">Позже здесь будут стена пользователя и список работ.</string>
+</resources>

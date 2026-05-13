@@ -1,0 +1,239 @@
+package ru.netology.nework.data
+
+import ru.netology.nework.model.Attachment
+import ru.netology.nework.model.AttachmentType
+import ru.netology.nework.model.Coordinates
+import ru.netology.nework.model.Event
+import ru.netology.nework.model.EventType
+import ru.netology.nework.model.Post
+import ru.netology.nework.model.User
+
+object FakeRepository {
+
+    private val postsData = mutableListOf(
+        Post(
+            id = 1,
+            author = "Алексей Смирнов",
+            authorAvatar = null,
+            published = 1_714_204_800_000,
+            content = "Ищу Android-разработчика в команду. Стек: Kotlin, Retrofit, Coroutines, Hilt.",
+            likedByMe = false,
+            likes = 12,
+            attachment = Attachment(
+                url = "https://example.com/image.jpg",
+                type = AttachmentType.IMAGE,
+            ),
+            link = "https://developer.android.com",
+            ownedByMe = true,
+            mentionedUsers = listOf("@maria", "@ivan"),
+            authorJob = "Android Team Lead в Netology",
+            coordinates = Coordinates(55.751244, 37.618423),
+        ),
+        Post(
+            id = 2,
+            author = "Мария Иванова",
+            authorAvatar = null,
+            published = 1_714_118_400_000,
+            content = "Поделилась подборкой полезных материалов по собеседованиям для Android-разработчиков.",
+            likedByMe = true,
+            likes = 34,
+            attachment = Attachment(
+                url = "https://example.com/audio.mp3",
+                type = AttachmentType.AUDIO,
+            ),
+            link = null,
+            ownedByMe = false,
+            mentionedUsers = emptyList(),
+            authorJob = null,
+            coordinates = null,
+        ),
+    )
+
+    private val eventsData = mutableListOf(
+        Event(
+            id = 1,
+            author = "Команда NeWork",
+            authorAvatar = null,
+            published = 1_714_204_800_000,
+            datetime = 1_715_155_200_000,
+            type = EventType.ONLINE,
+            content = "Приглашаем вас на увлекательную лекцию о том, как правильно дрессировать котиков! Опытный кинолог расскажет вам о различных техниках и методах обучения.",
+            likedByMe = false,
+            likes = 27,
+            attachment = Attachment(
+                url = "https://example.com/video.mp4",
+                type = AttachmentType.IMAGE,
+            ),
+            link = "https://netology.ru",
+            ownedByMe = true,
+            authorJob = "Образовательная платформа",
+            participants = listOf("Алексей Смирнов", "Мария Иванова"),
+            speakers = listOf("Сергей Android", "Анна Kotlin", "Иван Петров"),
+            coordinates = Coordinates(55.751244, 37.618423),
+        ),
+        Event(
+            id = 2,
+            author = "Иван Петров",
+            authorAvatar = null,
+            published = 1_713_945_600_000,
+            datetime = 1_715_760_000_000,
+            type = EventType.OFFLINE,
+            content = "Митап Android-разработчиков в Москве. Будут доклады про архитектуру, тестирование и Gradle.",
+            likedByMe = true,
+            likes = 18,
+            attachment = null,
+            link = null,
+            ownedByMe = false,
+            authorJob = "Senior Android Developer",
+            participants = listOf("Мария Иванова", "Алексей Смирнов"),
+            speakers = listOf("Иван Петров"),
+            coordinates = Coordinates(55.751244, 37.618423),
+        ),
+    )
+
+    val users = listOf(
+        User(
+            id = 1,
+            login = "alex_android",
+            name = "Алексей Смирнов",
+            avatar = null,
+        ),
+        User(
+            id = 2,
+            login = "maria_kotlin",
+            name = "Мария Иванова",
+            avatar = null,
+        ),
+        User(
+            id = 3,
+            login = "ivan_dev",
+            name = "Иван Петров",
+            avatar = null,
+        ),
+    )
+
+    val posts: List<Post>
+        get() = postsData.toList()
+
+    val events: List<Event>
+        get() = eventsData.toList()
+
+    fun getPostById(id: Long): Post? = postsData.find { it.id == id }
+
+    fun getEventById(id: Long): Event? = eventsData.find { it.id == id }
+
+    fun getUserById(id: Long): User? = users.find { it.id == id }
+
+    fun likePost(id: Long): List<Post> {
+        val index = postsData.indexOfFirst { it.id == id }
+        if (index == -1) return posts
+
+        val post = postsData[index]
+        postsData[index] = post.copy(
+            likedByMe = !post.likedByMe,
+            likes = if (post.likedByMe) post.likes - 1 else post.likes + 1,
+        )
+
+        return posts
+    }
+
+    fun addTestPost(): List<Post> {
+        val id = (postsData.maxOfOrNull { it.id } ?: 0L) + 1L
+
+        postsData.add(
+            0,
+            Post(
+                id = id,
+                author = "Текущий пользователь",
+                authorAvatar = null,
+                published = System.currentTimeMillis(),
+                content = "Новый тестовый пост. Позже здесь будет полноценный экран создания поста.",
+                likedByMe = false,
+                likes = 0,
+                attachment = null,
+                link = "https://developer.android.com",
+                ownedByMe = true,
+                mentionedUsers = listOf("@alex_android"),
+                authorJob = "Android Developer",
+                coordinates = Coordinates(55.751244, 37.618423),
+            ),
+        )
+
+        return posts
+    }
+
+    fun editPost(id: Long): List<Post> {
+        val index = postsData.indexOfFirst { it.id == id }
+        if (index == -1) return posts
+
+        val post = postsData[index]
+        postsData[index] = post.copy(
+            content = "${post.content}\n\n[Отредактировано локально]",
+        )
+
+        return posts
+    }
+
+    fun removePost(id: Long): List<Post> {
+        postsData.removeAll { it.id == id }
+        return posts
+    }
+
+    fun likeEvent(id: Long): List<Event> {
+        val index = eventsData.indexOfFirst { it.id == id }
+        if (index == -1) return events
+
+        val event = eventsData[index]
+        eventsData[index] = event.copy(
+            likedByMe = !event.likedByMe,
+            likes = if (event.likedByMe) event.likes - 1 else event.likes + 1,
+        )
+
+        return events
+    }
+
+    fun addTestEvent(): List<Event> {
+        val id = (eventsData.maxOfOrNull { it.id } ?: 0L) + 1L
+
+        eventsData.add(
+            0,
+            Event(
+                id = id,
+                author = "Текущий пользователь",
+                authorAvatar = null,
+                published = System.currentTimeMillis(),
+                datetime = System.currentTimeMillis() + 86_400_000,
+                type = EventType.ONLINE,
+                content = "Новое тестовое событие. Позже здесь будет полноценный экран создания события.",
+                likedByMe = false,
+                likes = 0,
+                attachment = null,
+                link = "https://netology.ru",
+                ownedByMe = true,
+                authorJob = "Android Developer",
+                participants = listOf("Текущий пользователь"),
+                speakers = listOf("Текущий пользователь"),
+                coordinates = Coordinates(55.751244, 37.618423),
+            ),
+        )
+
+        return events
+    }
+
+    fun editEvent(id: Long): List<Event> {
+        val index = eventsData.indexOfFirst { it.id == id }
+        if (index == -1) return events
+
+        val event = eventsData[index]
+        eventsData[index] = event.copy(
+            content = "${event.content}\n\n[Отредактировано локально]",
+        )
+
+        return events
+    }
+
+    fun removeEvent(id: Long): List<Event> {
+        eventsData.removeAll { it.id == id }
+        return events
+    }
+}
