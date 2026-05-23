@@ -62,4 +62,10 @@
         android:label="@string/sign_in"
         tools:layout="@layout/fragment_sign_in" />
 
+    <fragment
+        android:id="@+id/signUpFragment"
+        android:name="ru.netology.nework.ui.auth.SignUpFragment"
+        android:label="@string/sign_up"
+        tools:layout="@layout/fragment_sign_up" />
+
 </navigation>

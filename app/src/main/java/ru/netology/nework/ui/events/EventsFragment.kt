@@ -40,11 +40,19 @@ class EventsFragment : Fragment(R.layout.fragment_events) {
             },
             onEditClick = { event ->
                 adapter.submitList(FakeRepository.editEvent(event.id))
-                Toast.makeText(requireContext(), R.string.event_edited_locally, Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    requireContext(),
+                    R.string.event_edited_locally,
+                    Toast.LENGTH_SHORT,
+                ).show()
             },
             onRemoveClick = { event ->
                 adapter.submitList(FakeRepository.removeEvent(event.id))
-                Toast.makeText(requireContext(), R.string.event_removed_locally, Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    requireContext(),
+                    R.string.event_removed_locally,
+                    Toast.LENGTH_SHORT,
+                ).show()
             },
         )
 
@@ -53,7 +61,11 @@ class EventsFragment : Fragment(R.layout.fragment_events) {
         binding.addEvent.setOnClickListener {
             if (AppSession.isAuthenticated) {
                 adapter.submitList(FakeRepository.addTestEvent())
-                Toast.makeText(requireContext(), R.string.event_added_locally, Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    requireContext(),
+                    R.string.event_added_locally,
+                    Toast.LENGTH_SHORT,
+                ).show()
             } else {
                 showAuthRequiredDialog()
             }
@@ -64,8 +76,12 @@ class EventsFragment : Fragment(R.layout.fragment_events) {
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.auth_required_title)
             .setMessage(R.string.auth_required_event_message)
-            .setPositiveButton(R.string.sign_in, null)
-            .setNegativeButton(R.string.sign_up, null)
+            .setPositiveButton(R.string.sign_in) { _, _ ->
+                findNavController().navigate(R.id.signInFragment)
+            }
+            .setNegativeButton(R.string.sign_up) { _, _ ->
+                findNavController().navigate(R.id.signUpFragment)
+            }
             .setNeutralButton(R.string.cancel, null)
             .show()
     }

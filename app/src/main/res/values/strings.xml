@@ -15,19 +15,41 @@
     <string name="sign_out">Выход</string>
 
     <string name="sign_in_title">Вход в NeWork</string>
-    <string name="sign_in_subtitle">Введите логин и пароль, чтобы продолжить работу с приложением.</string>
+    <string name="sign_in_subtitle">Для тестового входа используйте логин test и пароль 123456.</string>
+    <string name="sign_up_from_sign_in">Еще нет аккаунта? Зарегистрируйтесь</string>
+
+    <string name="sign_up_title">Регистрация в NeWork</string>
+    <string name="sign_up_subtitle">Создайте локальный тестовый аккаунт. Логин test считается уже занятым.</string>
+
     <string name="login">Логин</string>
+    <string name="name">Имя</string>
     <string name="password">Пароль</string>
+    <string name="repeat_password">Повтор пароля</string>
+
     <string name="login_empty_error">Введите логин</string>
+    <string name="name_empty_error">Введите имя</string>
     <string name="password_empty_error">Введите пароль</string>
+    <string name="repeat_password_empty_error">Повторите пароль</string>
+    <string name="passwords_do_not_match_error">Пароли не совпадают</string>
+
     <string name="sign_in_success">Вы вошли в аккаунт</string>
     <string name="sign_in_bad_request">Неправильный логин или пароль</string>
+    <string name="sign_up_success">Регистрация выполнена</string>
+    <string name="sign_up_bad_request">Пользователь с таким логином уже зарегистрирован</string>
+
+    <string name="avatar">Аватар</string>
+    <string name="avatar_preview">Превью аватара</string>
+    <string name="avatar_placeholder">Фото</string>
+    <string name="avatar_not_selected">Аватар не выбран</string>
+    <string name="avatar_selected">Аватар выбран</string>
+    <string name="choose_avatar">Выбрать аватар</string>
+    <string name="avatar_hint">Допустимые форматы: JPEG или PNG. Максимальный размер изображения: 2048x2048.</string>
+    <string name="avatar_format_error">Выберите изображение в формате JPEG или PNG</string>
+    <string name="avatar_size_error">Размер изображения не должен превышать 2048x2048</string>
+    <string name="avatar_read_error">Не удалось прочитать изображение</string>
 
     <string name="add_post">Создать пост</string>
     <string name="add_event">Создать событие</string>
-
-    <string name="sign_in_stub">Экран входа будет добавлен позже</string>
-    <string name="sign_up_stub">Экран регистрации будет добавлен позже</string>
 
     <string name="card_menu">Меню карточки</string>
     <string name="edit">Редактировать</string>

@@ -57,6 +57,10 @@ class SignInFragment : Fragment() {
         binding.signInButton.setOnClickListener {
             signIn()
         }
+
+        binding.signUpLink.setOnClickListener {
+            findNavController().navigate(R.id.signUpFragment)
+        }
     }
 
     private fun signIn() {

@@ -145,7 +145,8 @@ class MainActivity : AppCompatActivity() {
         menu.findItem(R.id.share)?.isVisible = showShare
         menu.findItem(R.id.signIn)?.isVisible = showAuthItems &&
                 currentDestinationId != R.id.signInFragment
-        menu.findItem(R.id.signUp)?.isVisible = showAuthItems
+        menu.findItem(R.id.signUp)?.isVisible = showAuthItems &&
+                currentDestinationId != R.id.signUpFragment
 
         return super.onPrepareOptionsMenu(menu)
     }
@@ -163,7 +164,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             R.id.signUp -> {
-                Toast.makeText(this, R.string.sign_up_stub, Toast.LENGTH_SHORT).show()
+                navController.navigate(R.id.signUpFragment)
                 true
             }
 
