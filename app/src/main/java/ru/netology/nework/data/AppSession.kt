@@ -1,5 +1,5 @@
 package ru.netology.nework.data
 
 object AppSession {
-    var isAuthenticated: Boolean = true
+    var isAuthenticated: Boolean = false
 }

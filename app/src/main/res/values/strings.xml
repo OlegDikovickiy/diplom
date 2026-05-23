@@ -14,6 +14,15 @@
     <string name="profile">Профиль</string>
     <string name="sign_out">Выход</string>
 
+    <string name="sign_in_title">Вход в NeWork</string>
+    <string name="sign_in_subtitle">Введите логин и пароль, чтобы продолжить работу с приложением.</string>
+    <string name="login">Логин</string>
+    <string name="password">Пароль</string>
+    <string name="login_empty_error">Введите логин</string>
+    <string name="password_empty_error">Введите пароль</string>
+    <string name="sign_in_success">Вы вошли в аккаунт</string>
+    <string name="sign_in_bad_request">Неправильный логин или пароль</string>
+
     <string name="add_post">Создать пост</string>
     <string name="add_event">Создать событие</string>
 

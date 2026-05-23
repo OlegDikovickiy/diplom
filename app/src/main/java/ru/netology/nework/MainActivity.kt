@@ -7,6 +7,15 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
+import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import ru.netology.nework.data.AppSession
@@ -16,6 +25,7 @@ import ru.netology.nework.databinding.ActivityMainBinding
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var navController: NavController
 
     private var currentDestinationId: Int? = null
     private var currentShareText: String? = null
@@ -29,15 +39,19 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        setupSystemBarsInsets()
 
         setSupportActionBar(binding.toolbar)
 
         val navHostFragment = supportFragmentManager
             .findFragmentById(R.id.navHostFragment) as NavHostFragment
 
-        val navController = navHostFragment.navController
+        navController = navHostFragment.navController
 
         binding.bottomNavigation.setupWithNavController(navController)
 
@@ -55,6 +69,10 @@ class MainActivity : AppCompatActivity() {
                 View.VISIBLE
             } else {
                 View.GONE
+            }
+
+            binding.bottomNavigation.doOnLayout {
+                updateNavHostBottomMargin()
             }
 
             when (destination.id) {
@@ -77,6 +95,41 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupSystemBarsInsets() {
+        val appBarInitialPaddingTop = binding.appBarLayout.paddingTop
+        val bottomNavigationInitialPaddingBottom = binding.bottomNavigation.paddingBottom
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val systemBarsInsets = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+            binding.appBarLayout.updatePadding(
+                top = appBarInitialPaddingTop + systemBarsInsets.top,
+            )
+
+            binding.bottomNavigation.updatePadding(
+                bottom = bottomNavigationInitialPaddingBottom + systemBarsInsets.bottom,
+            )
+
+            binding.bottomNavigation.doOnLayout {
+                updateNavHostBottomMargin()
+            }
+
+            insets
+        }
+
+        ViewCompat.requestApplyInsets(binding.root)
+    }
+
+    private fun updateNavHostBottomMargin() {
+        binding.navHostFragment.updateLayoutParams<CoordinatorLayout.LayoutParams> {
+            bottomMargin = if (binding.bottomNavigation.isVisible) {
+                binding.bottomNavigation.height
+            } else {
+                0
+            }
+        }
+    }
+
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_appbar, menu)
         return true
@@ -87,10 +140,12 @@ class MainActivity : AppCompatActivity() {
                 currentDestinationId == R.id.eventDetailsFragment
 
         val showShare = AppSession.isAuthenticated && isDetailsScreen
+        val showAuthItems = !AppSession.isAuthenticated
 
         menu.findItem(R.id.share)?.isVisible = showShare
-        menu.findItem(R.id.signIn)?.isVisible = !AppSession.isAuthenticated
-        menu.findItem(R.id.signUp)?.isVisible = !AppSession.isAuthenticated
+        menu.findItem(R.id.signIn)?.isVisible = showAuthItems &&
+                currentDestinationId != R.id.signInFragment
+        menu.findItem(R.id.signUp)?.isVisible = showAuthItems
 
         return super.onPrepareOptionsMenu(menu)
     }
@@ -103,7 +158,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             R.id.signIn -> {
-                Toast.makeText(this, R.string.sign_in_stub, Toast.LENGTH_SHORT).show()
+                navController.navigate(R.id.signInFragment)
                 true
             }
 
