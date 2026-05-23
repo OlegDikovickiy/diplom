@@ -6,6 +6,9 @@
     <string name="users">Пользователи</string>
 
     <string name="post_details">Пост</string>
+    <string name="post_edit">Пост</string>
+    <string name="new_post">Новый пост</string>
+    <string name="edit_post">Редактор поста</string>
     <string name="event_details">Встреча</string>
     <string name="user_details">Пользователь</string>
 
@@ -17,9 +20,6 @@
     <string name="sign_in_title">Вход в NeWork</string>
     <string name="sign_in_subtitle">Для тестового входа используйте логин test и пароль 123456.</string>
     <string name="sign_up_from_sign_in">Еще нет аккаунта? Зарегистрируйтесь</string>
-
-    <string name="sign_up_title">Регистрация в NeWork</string>
-    <string name="sign_up_subtitle">Создайте локальный тестовый аккаунт. Логин test считается уже занятым.</string>
 
     <string name="login">Логин</string>
     <string name="name">Имя</string>
@@ -40,8 +40,6 @@
     <string name="avatar">Аватар</string>
     <string name="avatar_preview">Превью аватара</string>
     <string name="avatar_placeholder">Фото</string>
-    <string name="avatar_not_selected">Аватар не выбран</string>
-    <string name="avatar_selected">Аватар выбран</string>
     <string name="choose_avatar">Выбрать аватар</string>
     <string name="avatar_hint">Допустимые форматы: JPEG или PNG. Максимальный размер изображения: 2048x2048.</string>
     <string name="avatar_format_error">Выберите изображение в формате JPEG или PNG</string>
@@ -54,20 +52,47 @@
     <string name="card_menu">Меню карточки</string>
     <string name="edit">Редактировать</string>
     <string name="remove">Удалить</string>
+    <string name="remove_attachment">Remove</string>
+    <string name="save">Сохранить</string>
+    <string name="apply">Применить</string>
     <string name="like">Лайк</string>
     <string name="share">Поделиться</string>
     <string name="attachment">Вложение</string>
     <string name="link">Ссылка</string>
 
+    <string name="post_text">Текст поста</string>
+    <string name="post_text_hint">Что нового?</string>
+    <string name="post_content_empty_error">Введите текст поста</string>
+    <string name="link_optional">Ссылка, если есть</string>
+    <string name="add_link">Добавить ссылку</string>
+    <string name="clear_link">Убрать ссылку</string>
+
+    <string name="location">Локация</string>
+    <string name="choose_location">Выбрать локацию</string>
+    <string name="choose_test_location">Выбрать тестовую локацию</string>
+    <string name="clear_location">Убрать локацию</string>
+    <string name="location_not_selected">Локация не выбрана</string>
+    <string name="location_selected_format">Локация: %1$.6f, %2$.6f</string>
+    <string name="map_placeholder">Карта-заглушка</string>
+
+    <string name="choose_mentioned_users">Выбрать упомянутых пользователей</string>
+    <string name="mentioned_users_not_selected">Пользователи не выбраны</string>
+    <string name="mentioned_user_item_format">%1$s\n%2$s</string>
+
+    <string name="attachment_hint">Размер вложения не должен превышать 15 МБ.</string>
+    <string name="no_attachment_selected">Вложение не выбрано</string>
+    <string name="attachment_selected_format">Выбрано: %1$s</string>
+    <string name="attachment_size_error">Размер вложения не должен превышать 15 МБ</string>
+    <string name="choose_photo">Фото</string>
+    <string name="choose_from_gallery">Галерея</string>
+    <string name="choose_audio">Аудио</string>
+    <string name="choose_video">Видео</string>
+    <string name="post_created_locally">Пост создан локально</string>
+    <string name="post_saved_locally">Пост сохранён локально</string>
+
     <string name="attachment_image">Фото</string>
     <string name="attachment_video">Видео</string>
     <string name="attachment_audio">Аудио</string>
-
-    <string name="event_datetime_format">Дата проведения: %1$s</string>
-    <string name="event_type_online">Тип события: online</string>
-    <string name="event_type_offline">Тип события: offline</string>
-    <string name="event_type_online_short">Online</string>
-    <string name="event_type_offline_short">Offline</string>
 
     <string name="auth_required_title">Требуется авторизация</string>
     <string name="auth_required_post_message">Чтобы создать пост, войдите или зарегистрируйтесь.</string>
@@ -98,6 +123,25 @@
     <string name="event_added_locally">Тестовое событие добавлено</string>
     <string name="event_edited_locally">Событие изменено локально</string>
     <string name="event_removed_locally">Событие удалено локально</string>
+
+    <string name="new_event">Новое событие</string>
+    <string name="edit_event">Редактор события</string>
+    <string name="event_text_hint">Что будет на событии?</string>
+    <string name="event_content_empty_error">Введите текст события</string>
+    <string name="choose_event_date">Выбрать дату события</string>
+    <string name="date">Дата</string>
+    <string name="event_type">Тип</string>
+    <string name="event_options">Параметры события</string>
+    <string name="event_options_info_format">Дата проведения: %1$s · %2$s</string>
+    <string name="choose_speakers">Выбрать спикеров</string>
+    <string name="speakers_not_selected">Спикеры не выбраны</string>
+    <string name="event_created_locally">Событие создано локально</string>
+    <string name="event_saved_locally">Событие сохранено локально</string>
+    <string name="event_datetime_format">Дата проведения: %1$s</string>
+    <string name="event_type_online">Тип события: online</string>
+    <string name="event_type_offline">Тип события: offline</string>
+    <string name="event_type_online_short">Online</string>
+    <string name="event_type_offline_short">Offline</string>
 
     <string name="user_details_stub">Позже здесь будут стена пользователя и список работ.</string>
 </resources>

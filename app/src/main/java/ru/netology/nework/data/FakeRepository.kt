@@ -137,29 +137,67 @@ object FakeRepository {
         return posts
     }
 
-    fun addTestPost(): List<Post> {
-        val id = (postsData.maxOfOrNull { it.id } ?: 0L) + 1L
+    fun savePost(
+        id: Long,
+        content: String,
+        link: String?,
+        attachment: Attachment?,
+        mentionedUsers: List<String>,
+        coordinates: Coordinates?,
+    ): List<Post> {
+        if (id == 0L) {
+            val newId = (postsData.maxOfOrNull { it.id } ?: 0L) + 1L
 
-        postsData.add(
-            0,
-            Post(
-                id = id,
-                author = "Текущий пользователь",
-                authorAvatar = null,
-                published = System.currentTimeMillis(),
-                content = "Новый тестовый пост. Позже здесь будет полноценный экран создания поста.",
-                likedByMe = false,
-                likes = 0,
-                attachment = null,
-                link = "https://developer.android.com",
-                ownedByMe = true,
-                mentionedUsers = listOf("@alex_android"),
-                authorJob = "Android Developer",
-                coordinates = Coordinates(55.751244, 37.618423),
-            ),
+            postsData.add(
+                0,
+                Post(
+                    id = newId,
+                    author = "Текущий пользователь",
+                    authorAvatar = null,
+                    published = System.currentTimeMillis(),
+                    content = content,
+                    likedByMe = false,
+                    likes = 0,
+                    attachment = attachment,
+                    link = link,
+                    ownedByMe = true,
+                    mentionedUsers = mentionedUsers,
+                    authorJob = "Android Developer",
+                    coordinates = coordinates,
+                ),
+            )
+
+            return posts
+        }
+
+        val index = postsData.indexOfFirst { it.id == id }
+
+        if (index == -1) {
+            return posts
+        }
+
+        val post = postsData[index]
+
+        postsData[index] = post.copy(
+            content = content,
+            attachment = attachment,
+            link = link,
+            mentionedUsers = mentionedUsers,
+            coordinates = coordinates,
         )
 
         return posts
+    }
+
+    fun addTestPost(): List<Post> {
+        return savePost(
+            id = 0L,
+            content = "Новый тестовый пост. Позже здесь будет полноценный экран создания поста.",
+            link = "https://developer.android.com",
+            attachment = null,
+            mentionedUsers = listOf("@alex_android"),
+            coordinates = Coordinates(55.751244, 37.618423),
+        )
     }
 
     fun editPost(id: Long): List<Post> {
@@ -192,32 +230,76 @@ object FakeRepository {
         return events
     }
 
-    fun addTestEvent(): List<Event> {
-        val id = (eventsData.maxOfOrNull { it.id } ?: 0L) + 1L
+    fun saveEvent(
+        id: Long,
+        content: String,
+        datetime: Long,
+        type: EventType,
+        link: String?,
+        attachment: Attachment?,
+        speakers: List<String>,
+        coordinates: Coordinates?,
+    ): List<Event> {
+        if (id == 0L) {
+            val newId = (eventsData.maxOfOrNull { it.id } ?: 0L) + 1L
 
-        eventsData.add(
-            0,
-            Event(
-                id = id,
-                author = "Текущий пользователь",
-                authorAvatar = null,
-                published = System.currentTimeMillis(),
-                datetime = System.currentTimeMillis() + 86_400_000,
-                type = EventType.ONLINE,
-                content = "Новое тестовое событие. Позже здесь будет полноценный экран создания события.",
-                likedByMe = false,
-                likes = 0,
-                attachment = null,
-                link = "https://netology.ru",
-                ownedByMe = true,
-                authorJob = "Android Developer",
-                participants = listOf("Текущий пользователь"),
-                speakers = listOf("Текущий пользователь"),
-                coordinates = Coordinates(55.751244, 37.618423),
-            ),
+            eventsData.add(
+                0,
+                Event(
+                    id = newId,
+                    author = "Текущий пользователь",
+                    authorAvatar = null,
+                    published = System.currentTimeMillis(),
+                    datetime = datetime,
+                    type = type,
+                    content = content,
+                    likedByMe = false,
+                    likes = 0,
+                    attachment = attachment,
+                    link = link,
+                    ownedByMe = true,
+                    authorJob = "Android Developer",
+                    participants = listOf("Текущий пользователь"),
+                    speakers = speakers,
+                    coordinates = coordinates,
+                ),
+            )
+
+            return events
+        }
+
+        val index = eventsData.indexOfFirst { it.id == id }
+
+        if (index == -1) {
+            return events
+        }
+
+        val event = eventsData[index]
+
+        eventsData[index] = event.copy(
+            datetime = datetime,
+            type = type,
+            content = content,
+            attachment = attachment,
+            link = link,
+            speakers = speakers,
+            coordinates = coordinates,
         )
 
         return events
+    }
+
+    fun addTestEvent(): List<Event> {
+        return saveEvent(
+            id = 0L,
+            content = "Новое тестовое событие. Позже здесь будет полноценный экран создания события.",
+            datetime = System.currentTimeMillis() + 86_400_000,
+            type = EventType.ONLINE,
+            link = "https://netology.ru",
+            attachment = null,
+            speakers = listOf("Текущий пользователь"),
+            coordinates = Coordinates(55.751244, 37.618423),
+        )
     }
 
     fun editEvent(id: Long): List<Event> {

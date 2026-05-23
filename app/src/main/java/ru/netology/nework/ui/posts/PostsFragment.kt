@@ -39,12 +39,10 @@ class PostsFragment : Fragment(R.layout.fragment_posts) {
                 }
             },
             onEditClick = { post ->
-                adapter.submitList(FakeRepository.editPost(post.id))
-                Toast.makeText(
-                    requireContext(),
-                    R.string.post_edited_locally,
-                    Toast.LENGTH_SHORT,
-                ).show()
+                findNavController().navigate(
+                    R.id.action_postsFragment_to_postEditFragment,
+                    bundleOf("postId" to post.id),
+                )
             },
             onRemoveClick = { post ->
                 adapter.submitList(FakeRepository.removePost(post.id))
@@ -60,12 +58,10 @@ class PostsFragment : Fragment(R.layout.fragment_posts) {
 
         binding.addPost.setOnClickListener {
             if (AppSession.isAuthenticated) {
-                adapter.submitList(FakeRepository.addTestPost())
-                Toast.makeText(
-                    requireContext(),
-                    R.string.post_added_locally,
-                    Toast.LENGTH_SHORT,
-                ).show()
+                findNavController().navigate(
+                    R.id.action_postsFragment_to_postEditFragment,
+                    bundleOf("postId" to 0L),
+                )
             } else {
                 showAuthRequiredDialog()
             }

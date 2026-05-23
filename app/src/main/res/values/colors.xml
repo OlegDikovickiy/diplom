@@ -11,4 +11,5 @@
     <color name="primary">#6750A4</color>
     <color name="primary_container">#EADDFF</color>
     <color name="error">#BA1A1A</color>
+    <color name="surface_variant">#F2ECF4</color>
 </resources>

@@ -14,6 +14,10 @@
         <action
             android:id="@+id/action_postsFragment_to_postDetailsFragment"
             app:destination="@id/postDetailsFragment" />
+
+        <action
+            android:id="@+id/action_postsFragment_to_postEditFragment"
+            app:destination="@id/postEditFragment" />
     </fragment>
 
     <fragment
@@ -25,6 +29,10 @@
         <action
             android:id="@+id/action_eventsFragment_to_eventDetailsFragment"
             app:destination="@id/eventDetailsFragment" />
+
+        <action
+            android:id="@+id/action_eventsFragment_to_eventEditFragment"
+            app:destination="@id/eventEditFragment" />
     </fragment>
 
     <fragment
@@ -45,10 +53,68 @@
         tools:layout="@layout/fragment_post_details" />
 
     <fragment
+        android:id="@+id/postEditFragment"
+        android:name="ru.netology.nework.ui.posts.PostEditFragment"
+        android:label="@string/post_edit"
+        tools:layout="@layout/fragment_post_edit">
+
+        <argument
+            android:name="postId"
+            android:defaultValue="0L"
+            app:argType="long" />
+
+        <action
+            android:id="@+id/action_postEditFragment_to_locationPickerFragment"
+            app:destination="@id/locationPickerFragment" />
+
+        <action
+            android:id="@+id/action_postEditFragment_to_mentionedUsersPickerFragment"
+            app:destination="@id/mentionedUsersPickerFragment" />
+    </fragment>
+
+    <fragment
         android:id="@+id/eventDetailsFragment"
         android:name="ru.netology.nework.ui.events.EventDetailsFragment"
         android:label="@string/event_details"
         tools:layout="@layout/fragment_event_details" />
+
+    <fragment
+        android:id="@+id/eventEditFragment"
+        android:name="ru.netology.nework.ui.events.EventEditFragment"
+        android:label="@string/edit_event"
+        tools:layout="@layout/fragment_event_edit">
+
+        <argument
+            android:name="eventId"
+            android:defaultValue="0L"
+            app:argType="long" />
+
+        <action
+            android:id="@+id/action_eventEditFragment_to_locationPickerFragment"
+            app:destination="@id/locationPickerFragment" />
+
+        <action
+            android:id="@+id/action_eventEditFragment_to_speakersPickerFragment"
+            app:destination="@id/speakersPickerFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/locationPickerFragment"
+        android:name="ru.netology.nework.ui.posts.LocationPickerFragment"
+        android:label="@string/choose_location"
+        tools:layout="@layout/fragment_location_picker" />
+
+    <fragment
+        android:id="@+id/mentionedUsersPickerFragment"
+        android:name="ru.netology.nework.ui.posts.MentionedUsersPickerFragment"
+        android:label="@string/choose_mentioned_users"
+        tools:layout="@layout/fragment_mentioned_users_picker" />
+
+    <fragment
+        android:id="@+id/speakersPickerFragment"
+        android:name="ru.netology.nework.ui.events.SpeakersPickerFragment"
+        android:label="@string/choose_speakers"
+        tools:layout="@layout/fragment_speakers_picker" />
 
     <fragment
         android:id="@+id/userDetailsFragment"

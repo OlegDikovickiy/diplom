@@ -39,12 +39,10 @@ class EventsFragment : Fragment(R.layout.fragment_events) {
                 }
             },
             onEditClick = { event ->
-                adapter.submitList(FakeRepository.editEvent(event.id))
-                Toast.makeText(
-                    requireContext(),
-                    R.string.event_edited_locally,
-                    Toast.LENGTH_SHORT,
-                ).show()
+                findNavController().navigate(
+                    R.id.action_eventsFragment_to_eventEditFragment,
+                    bundleOf("eventId" to event.id),
+                )
             },
             onRemoveClick = { event ->
                 adapter.submitList(FakeRepository.removeEvent(event.id))
@@ -60,12 +58,10 @@ class EventsFragment : Fragment(R.layout.fragment_events) {
 
         binding.addEvent.setOnClickListener {
             if (AppSession.isAuthenticated) {
-                adapter.submitList(FakeRepository.addTestEvent())
-                Toast.makeText(
-                    requireContext(),
-                    R.string.event_added_locally,
-                    Toast.LENGTH_SHORT,
-                ).show()
+                findNavController().navigate(
+                    R.id.action_eventsFragment_to_eventEditFragment,
+                    bundleOf("eventId" to 0L),
+                )
             } else {
                 showAuthRequiredDialog()
             }
