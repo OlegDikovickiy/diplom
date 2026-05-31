@@ -5,6 +5,7 @@ import ru.netology.nework.model.AttachmentType
 import ru.netology.nework.model.Coordinates
 import ru.netology.nework.model.Event
 import ru.netology.nework.model.EventType
+import ru.netology.nework.model.Job
 import ru.netology.nework.model.Post
 import ru.netology.nework.model.User
 
@@ -25,7 +26,7 @@ object FakeRepository {
             ),
             link = "https://developer.android.com",
             ownedByMe = true,
-            mentionedUsers = listOf("@maria", "@ivan"),
+            mentionedUsers = listOf("@maria_kotlin", "@ivan_dev"),
             authorJob = "Android Team Lead в Netology",
             coordinates = Coordinates(55.751244, 37.618423),
         ),
@@ -44,7 +45,70 @@ object FakeRepository {
             link = null,
             ownedByMe = false,
             mentionedUsers = emptyList(),
-            authorJob = null,
+            authorJob = "Kotlin Developer в Kotlin School",
+            coordinates = null,
+        ),
+        Post(
+            id = 3,
+            author = "Алексей Смирнов",
+            authorAvatar = null,
+            published = 1_714_032_000_000,
+            content = "Сегодня разбирал Navigation Component и переходы между фрагментами. Очень удобно для Single Activity-приложений.",
+            likedByMe = false,
+            likes = 8,
+            attachment = null,
+            link = "https://developer.android.com/guide/navigation",
+            ownedByMe = true,
+            mentionedUsers = listOf("@maria_kotlin"),
+            authorJob = "Android Team Lead в Netology",
+            coordinates = null,
+        ),
+        Post(
+            id = 4,
+            author = "Мария Иванова",
+            authorAvatar = null,
+            published = 1_713_945_600_000,
+            content = "Проверяю локальную стену пользователя. Позже эти данные будут загружаться с сервера через API.",
+            likedByMe = false,
+            likes = 15,
+            attachment = null,
+            link = "https://kotlinlang.org",
+            ownedByMe = false,
+            mentionedUsers = listOf("@alex_android"),
+            authorJob = "Kotlin Developer в Kotlin School",
+            coordinates = Coordinates(59.938630, 30.314130),
+        ),
+        Post(
+            id = 5,
+            author = "Иван Петров",
+            authorAvatar = null,
+            published = 1_713_859_200_000,
+            content = "Готовлю доклад про архитектуру Android-приложений: Repository, ViewModel, UI State и обработку ошибок.",
+            likedByMe = false,
+            likes = 21,
+            attachment = Attachment(
+                url = "https://example.com/video.mp4",
+                type = AttachmentType.VIDEO,
+            ),
+            link = null,
+            ownedByMe = false,
+            mentionedUsers = listOf("@alex_android", "@maria_kotlin"),
+            authorJob = "Senior Android Developer",
+            coordinates = Coordinates(55.751244, 37.618423),
+        ),
+        Post(
+            id = 6,
+            author = "Иван Петров",
+            authorAvatar = null,
+            published = 1_713_772_800_000,
+            content = "В локальной версии уже можно проверять стену пользователя и список работ без подключения сервера.",
+            likedByMe = true,
+            likes = 9,
+            attachment = null,
+            link = "https://developer.android.com",
+            ownedByMe = false,
+            mentionedUsers = emptyList(),
+            authorJob = "Senior Android Developer",
             coordinates = null,
         ),
     )
@@ -91,6 +155,63 @@ object FakeRepository {
         ),
     )
 
+    private val jobsData = mutableListOf(
+        Job(
+            id = 1,
+            userId = 1,
+            company = "Netology",
+            position = "Android Team Lead",
+            start = 1_609_459_200_000,
+            finish = null,
+            link = "https://netology.ru",
+        ),
+        Job(
+            id = 2,
+            userId = 1,
+            company = "Android Lab",
+            position = "Android Developer",
+            start = 1_546_300_800_000,
+            finish = 1_609_372_800_000,
+            link = "https://developer.android.com",
+        ),
+        Job(
+            id = 3,
+            userId = 2,
+            company = "Kotlin School",
+            position = "Kotlin Developer",
+            start = 1_640_995_200_000,
+            finish = null,
+            link = "https://kotlinlang.org",
+        ),
+        Job(
+            id = 4,
+            userId = 2,
+            company = "Mobile Studio",
+            position = "Junior Android Developer",
+            start = 1_577_836_800_000,
+            finish = 1_640_908_800_000,
+            link = "https://developer.android.com",
+        ),
+        Job(
+            id = 5,
+            userId = 3,
+            company = "Android Experts",
+            position = "Senior Android Developer",
+            start = 1_672_531_200_000,
+            finish = null,
+            link = "https://developer.android.com",
+        ),
+        Job(
+            id = 6,
+            userId = 3,
+            company = "Tech Meetup",
+            position = "Android Speaker",
+            start = 1_609_459_200_000,
+            finish = 1_672_444_800_000,
+            link = "https://kotlinlang.org",
+        ),
+    )
+
     val users = listOf(
         User(
             id = 1,
@@ -118,11 +239,22 @@ object FakeRepository {
     val events: List<Event>
         get() = eventsData.toList()
 
+    val jobs: List<Job>
+        get() = jobsData.toList()
+
     fun getPostById(id: Long): Post? = postsData.find { it.id == id }
 
     fun getEventById(id: Long): Event? = eventsData.find { it.id == id }
 
     fun getUserById(id: Long): User? = users.find { it.id == id }
+
+    fun getJobsByUserId(userId: Long): List<Job> {
+        return jobsData.filter { it.userId == userId }
+    }
+
+    fun getPostsByAuthorName(authorName: String): List<Post> {
+        return postsData.filter { it.author == authorName }
+    }
 
     fun likePost(id: Long): List<Post> {
         val index = postsData.indexOfFirst { it.id == id }

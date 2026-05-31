@@ -12,17 +12,21 @@ import ru.netology.nework.databinding.FragmentUsersBinding
 class UsersFragment : Fragment(R.layout.fragment_users) {
 
     private var _binding: FragmentUsersBinding? = null
-    private val binding get() = _binding!!
+    private val binding: FragmentUsersBinding
+        get() = _binding ?: error("FragmentUsersBinding is null")
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentUsersBinding.bind(view)
 
-        binding.usersList.adapter = UsersAdapter(FakeRepository.users) { user ->
-            findNavController().navigate(
-                R.id.action_usersFragment_to_userDetailsFragment,
-                bundleOf("userId" to user.id),
-            )
-        }
+        binding.usersList.adapter = UsersAdapter(
+            users = FakeRepository.users,
+            onUserClick = { user ->
+                findNavController().navigate(
+                    R.id.action_usersFragment_to_userDetailsFragment,
+                    bundleOf("userId" to user.id),
+                )
+            },
+        )
     }
 
     override fun onDestroyView() {

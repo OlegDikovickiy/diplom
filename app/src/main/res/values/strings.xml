@@ -143,5 +143,13 @@
     <string name="event_type_online_short">Online</string>
     <string name="event_type_offline_short">Offline</string>
 
-    <string name="user_details_stub">Позже здесь будут стена пользователя и список работ.</string>
+    <string name="wall">Стена</string>
+    <string name="jobs">Работы</string>
+    <string name="no_user_posts">У пользователя пока нет постов</string>
+    <string name="no_user_jobs">У пользователя пока нет работ</string>
+    <string name="user_not_found">Пользователь не найден</string>
+    <string name="user_login_format">@%1$s</string>
+    <string name="user_appbar_title_format">%1$s (@%2$s)</string>
+    <string name="job_period_format">%1$s — %2$s</string>
+    <string name="job_period_current_format">%1$s — работает сейчас</string>
 </resources>

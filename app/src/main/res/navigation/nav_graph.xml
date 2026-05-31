@@ -120,7 +120,21 @@
         android:id="@+id/userDetailsFragment"
         android:name="ru.netology.nework.ui.users.UserDetailsFragment"
         android:label="@string/user_details"
-        tools:layout="@layout/fragment_user_details" />
+        tools:layout="@layout/fragment_user_details">
+
+        <argument
+            android:name="userId"
+            android:defaultValue="1L"
+            app:argType="long" />
+
+        <action
+            android:id="@+id/action_userDetailsFragment_to_postDetailsFragment"
+            app:destination="@id/postDetailsFragment" />
+
+        <action
+            android:id="@+id/action_userDetailsFragment_to_postEditFragment"
+            app:destination="@id/postEditFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/signInFragment"
