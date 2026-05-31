@@ -137,6 +137,37 @@
     </fragment>
 
     <fragment
+        android:id="@+id/myProfileFragment"
+        android:name="ru.netology.nework.ui.users.MyProfileFragment"
+        android:label="@string/my_profile"
+        tools:layout="@layout/fragment_my_profile">
+
+        <action
+            android:id="@+id/action_myProfileFragment_to_postDetailsFragment"
+            app:destination="@id/postDetailsFragment" />
+
+        <action
+            android:id="@+id/action_myProfileFragment_to_postEditFragment"
+            app:destination="@id/postEditFragment" />
+
+        <action
+            android:id="@+id/action_myProfileFragment_to_jobEditFragment"
+            app:destination="@id/jobEditFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/jobEditFragment"
+        android:name="ru.netology.nework.ui.users.JobEditFragment"
+        android:label="@string/add_job"
+        tools:layout="@layout/fragment_job_edit">
+
+        <argument
+            android:name="jobId"
+            android:defaultValue="0L"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
         android:id="@+id/signInFragment"
         android:name="ru.netology.nework.ui.auth.SignInFragment"
         android:label="@string/sign_in"

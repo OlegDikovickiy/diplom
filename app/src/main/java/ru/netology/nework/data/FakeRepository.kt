@@ -11,6 +11,8 @@ import ru.netology.nework.model.User
 
 object FakeRepository {
 
+    private const val CURRENT_USER_ID = 1L
+
     private val postsData = mutableListOf(
         Post(
             id = 1,
@@ -53,7 +55,7 @@ object FakeRepository {
             author = "Алексей Смирнов",
             authorAvatar = null,
             published = 1_714_032_000_000,
-            content = "Сегодня разбирал Navigation Component и переходы между фрагментами. Очень удобно для Single Activity-приложений.",
+            content = "Сегодня разбирал Navigation Component и переходы между фрагментами.",
             likedByMe = false,
             likes = 8,
             attachment = null,
@@ -121,7 +123,7 @@ object FakeRepository {
             published = 1_714_204_800_000,
             datetime = 1_715_155_200_000,
             type = EventType.ONLINE,
-            content = "Приглашаем вас на увлекательную лекцию о том, как правильно дрессировать котиков! Опытный кинолог расскажет вам о различных техниках и методах обучения.",
+            content = "Приглашаем вас на увлекательную лекцию о том, как правильно дрессировать котиков!",
             likedByMe = false,
             likes = 27,
             attachment = Attachment(
@@ -142,7 +144,7 @@ object FakeRepository {
             published = 1_713_945_600_000,
             datetime = 1_715_760_000_000,
             type = EventType.OFFLINE,
-            content = "Митап Android-разработчиков в Москве. Будут доклады про архитектуру, тестирование и Gradle.",
+            content = "Митап Android-разработчиков в Москве.",
             likedByMe = true,
             likes = 18,
             attachment = null,
@@ -242,11 +244,17 @@ object FakeRepository {
     val jobs: List<Job>
         get() = jobsData.toList()
 
+    fun getCurrentUser(): User {
+        return users.first { it.id == CURRENT_USER_ID }
+    }
+
     fun getPostById(id: Long): Post? = postsData.find { it.id == id }
 
     fun getEventById(id: Long): Event? = eventsData.find { it.id == id }
 
     fun getUserById(id: Long): User? = users.find { it.id == id }
+
+    fun getJobById(id: Long): Job? = jobsData.find { it.id == id }
 
     fun getJobsByUserId(userId: Long): List<Job> {
         return jobsData.filter { it.userId == userId }
@@ -277,6 +285,8 @@ object FakeRepository {
         mentionedUsers: List<String>,
         coordinates: Coordinates?,
     ): List<Post> {
+        val currentUser = getCurrentUser()
+
         if (id == 0L) {
             val newId = (postsData.maxOfOrNull { it.id } ?: 0L) + 1L
 
@@ -284,7 +294,7 @@ object FakeRepository {
                 0,
                 Post(
                     id = newId,
-                    author = "Текущий пользователь",
+                    author = currentUser.name,
                     authorAvatar = null,
                     published = System.currentTimeMillis(),
                     content = content,
@@ -379,7 +389,7 @@ object FakeRepository {
                 0,
                 Event(
                     id = newId,
-                    author = "Текущий пользователь",
+                    author = getCurrentUser().name,
                     authorAvatar = null,
                     published = System.currentTimeMillis(),
                     datetime = datetime,
@@ -391,7 +401,7 @@ object FakeRepository {
                     link = link,
                     ownedByMe = true,
                     authorJob = "Android Developer",
-                    participants = listOf("Текущий пользователь"),
+                    participants = listOf(getCurrentUser().name),
                     speakers = speakers,
                     coordinates = coordinates,
                 ),
@@ -449,5 +459,31 @@ object FakeRepository {
     fun removeEvent(id: Long): List<Event> {
         eventsData.removeAll { it.id == id }
         return events
+    }
+
+    fun saveJob(job: Job): List<Job> {
+        if (job.id == 0L) {
+            val newId = (jobsData.maxOfOrNull { it.id } ?: 0L) + 1L
+            jobsData.add(
+                0,
+                job.copy(id = newId),
+            )
+
+            return jobs
+        }
+
+        val index = jobsData.indexOfFirst { it.id == job.id }
+
+        if (index == -1) {
+            return jobs
+        }
+
+        jobsData[index] = job
+        return jobs
+    }
+
+    fun removeJob(id: Long): List<Job> {
+        jobsData.removeAll { it.id == id }
+        return jobs
     }
 }

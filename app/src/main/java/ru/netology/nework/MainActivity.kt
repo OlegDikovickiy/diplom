@@ -62,7 +62,6 @@ class MainActivity : AppCompatActivity() {
             supportActionBar?.title = destination.label
 
             val isTopLevelDestination = destination.id in topLevelDestinations
-
             supportActionBar?.setDisplayHomeAsUpEnabled(!isTopLevelDestination)
 
             binding.bottomNavigation.visibility = if (isTopLevelDestination) {
@@ -139,14 +138,19 @@ class MainActivity : AppCompatActivity() {
         val isDetailsScreen = currentDestinationId == R.id.postDetailsFragment ||
                 currentDestinationId == R.id.eventDetailsFragment
 
+        val isAuthScreen = currentDestinationId == R.id.signInFragment ||
+                currentDestinationId == R.id.signUpFragment
+
+        val isMyProfileScreen = currentDestinationId == R.id.myProfileFragment
+
         val showShare = AppSession.isAuthenticated && isDetailsScreen
-        val showAuthItems = !AppSession.isAuthenticated
+        val showAuthItems = !AppSession.isAuthenticated && !isAuthScreen
 
         menu.findItem(R.id.share)?.isVisible = showShare
-        menu.findItem(R.id.signIn)?.isVisible = showAuthItems &&
-                currentDestinationId != R.id.signInFragment
-        menu.findItem(R.id.signUp)?.isVisible = showAuthItems &&
-                currentDestinationId != R.id.signUpFragment
+        menu.findItem(R.id.profile)?.isVisible = AppSession.isAuthenticated && !isMyProfileScreen
+        menu.findItem(R.id.signOut)?.isVisible = AppSession.isAuthenticated
+        menu.findItem(R.id.signIn)?.isVisible = showAuthItems
+        menu.findItem(R.id.signUp)?.isVisible = showAuthItems
 
         return super.onPrepareOptionsMenu(menu)
     }
@@ -158,6 +162,11 @@ class MainActivity : AppCompatActivity() {
                 true
             }
 
+            R.id.profile -> {
+                navController.navigate(R.id.myProfileFragment)
+                true
+            }
+
             R.id.signIn -> {
                 navController.navigate(R.id.signInFragment)
                 true
@@ -165,6 +174,13 @@ class MainActivity : AppCompatActivity() {
 
             R.id.signUp -> {
                 navController.navigate(R.id.signUpFragment)
+                true
+            }
+
+            R.id.signOut -> {
+                AppSession.isAuthenticated = false
+                Toast.makeText(this, R.string.sign_out, Toast.LENGTH_SHORT).show()
+                invalidateOptionsMenu()
                 true
             }
 

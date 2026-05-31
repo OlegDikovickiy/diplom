@@ -152,4 +152,23 @@
     <string name="user_appbar_title_format">%1$s (@%2$s)</string>
     <string name="job_period_format">%1$s — %2$s</string>
     <string name="job_period_current_format">%1$s — работает сейчас</string>
+
+    <string name="my_profile">Мой профиль</string>
+    <string name="add_job">Добавить работу</string>
+    <string name="edit_job">Редактировать работу</string>
+    <string name="company">Компания</string>
+    <string name="position">Должность</string>
+    <string name="company_site">Сайт компании</string>
+    <string name="choose_start_date">Выбрать дату начала</string>
+    <string name="choose_finish_date">Выбрать дату окончания</string>
+    <string name="job_current">Работаю здесь сейчас</string>
+    <string name="start_date_format">Начало: %1$s</string>
+    <string name="finish_date_format">Окончание: %1$s</string>
+    <string name="finish_date_current">Окончание: работает сейчас</string>
+    <string name="company_empty_error">Введите название компании</string>
+    <string name="position_empty_error">Введите должность</string>
+    <string name="job_created_locally">Работа создана локально</string>
+    <string name="job_saved_locally">Работа сохранена локально</string>
+    <string name="job_removed_locally">Работа удалена локально</string>
+    <string name="remove_job_confirmation">Удалить это место работы?</string>
 </resources>
