@@ -12,6 +12,8 @@ import ru.netology.nework.databinding.ItemPostBinding
 import ru.netology.nework.model.AttachmentType
 import ru.netology.nework.model.Post
 import ru.netology.nework.util.DateTimeFormatter
+import ru.netology.nework.util.ExternalMediaOpener
+import ru.netology.nework.util.SimpleImageLoader
 
 class PostsAdapter(
     private var posts: List<Post>,
@@ -75,22 +77,39 @@ class PostsAdapter(
             )
             binding.likeCount.text = post.likes.toString()
 
-            binding.attachmentContainer.isVisible = post.attachment != null
-            binding.attachment.text = when (post.attachment?.type) {
-                AttachmentType.IMAGE -> itemView.context.getString(R.string.attachment_image)
-                AttachmentType.VIDEO -> itemView.context.getString(R.string.attachment_video)
-                AttachmentType.AUDIO -> itemView.context.getString(R.string.attachment_audio)
-                null -> ""
+            binding.attachmentImage.isVisible = post.attachment?.type == AttachmentType.IMAGE
+            binding.attachmentContainer.isVisible =
+                post.attachment?.type == AttachmentType.AUDIO ||
+                        post.attachment?.type == AttachmentType.VIDEO
+
+            when (post.attachment?.type) {
+                AttachmentType.IMAGE -> {
+                    SimpleImageLoader.load(
+                        imageView = binding.attachmentImage,
+                        url = post.attachment.url,
+                    )
+
+                    binding.attachmentImage.setOnClickListener {
+                        ExternalMediaOpener.open(itemView.context, post.attachment)
+                    }
+                }
+
+                AttachmentType.VIDEO -> {
+                    binding.attachmentIcon.setImageResource(R.drawable.ic_video)
+                    binding.attachment.text = itemView.context.getString(R.string.attachment_video)
+                }
+
+                AttachmentType.AUDIO -> {
+                    binding.attachmentIcon.setImageResource(R.drawable.ic_audio)
+                    binding.attachment.text = itemView.context.getString(R.string.attachment_audio)
+                }
+
+                null -> Unit
             }
 
-            binding.attachmentIcon.setImageResource(
-                when (post.attachment?.type) {
-                    AttachmentType.IMAGE -> R.drawable.ic_image
-                    AttachmentType.VIDEO -> R.drawable.ic_video
-                    AttachmentType.AUDIO -> R.drawable.ic_audio
-                    null -> R.drawable.ic_image
-                },
-            )
+            binding.attachmentContainer.setOnClickListener {
+                ExternalMediaOpener.open(itemView.context, post.attachment)
+            }
 
             binding.linkContainer.isVisible = post.link != null
             binding.link.text = post.link.orEmpty()

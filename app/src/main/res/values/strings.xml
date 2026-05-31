@@ -171,4 +171,38 @@
     <string name="job_saved_locally">Работа сохранена локально</string>
     <string name="job_removed_locally">Работа удалена локально</string>
     <string name="remove_job_confirmation">Удалить это место работы?</string>
+
+    <string name="users_loading_error">Не удалось загрузить пользователей с сервера. Показаны локальные данные.</string>
+    <string name="posts_loading_error">Не удалось загрузить посты с сервера. Показаны локальные данные.</string>
+    <string name="events_loading_error">Не удалось загрузить события с сервера. Показаны локальные данные.</string>
+    <string name="like_error">Не удалось обновить лайк</string>
+    <string name="remove_error">Не удалось удалить</string>
+
+
+    <string name="post_created">Пост создан</string>
+    <string name="post_saved">Пост сохранён</string>
+    <string name="post_save_error">Не удалось сохранить пост</string>
+    <string name="profile_loading_error">Не удалось загрузить профиль</string>
+    <string name="post_loading_error">Не удалось загрузить пост для редактирования</string>
+    <string name="media_open_error">Не удалось открыть вложение</string>
+    <string name="map_open_error">Не удалось открыть карту</string>
+
+
+    <string name="event_created">Событие создано</string>
+    <string name="event_saved">Событие сохранено</string>
+    <string name="event_save_error">Не удалось сохранить событие</string>
+    <string name="event_loading_error">Не удалось загрузить событие для редактирования</string>
+
+
+    <string name="job_created">Работа создана</string>
+    <string name="job_saved">Работа сохранена</string>
+    <string name="job_removed">Работа удалена</string>
+    <string name="job_loading_error">Не удалось загрузить работу</string>
+    <string name="job_save_error">Не удалось сохранить работу</string>
+    <string name="job_remove_error">Не удалось удалить работу</string>
+
+    <string name="search_user_by_login">Поиск по логину или имени</string>
+
+
+
 </resources>

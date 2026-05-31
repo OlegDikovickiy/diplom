@@ -1,33 +1,92 @@
 package ru.netology.nework.ui.events
 
 import android.os.Bundle
+import android.util.Log
 import android.view.View
+import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import ru.netology.nework.R
-import ru.netology.nework.data.FakeRepository
+import ru.netology.nework.data.api.NetworkProvider
 import ru.netology.nework.databinding.FragmentEventDetailsBinding
 import ru.netology.nework.model.AttachmentType
+import ru.netology.nework.model.Event
 import ru.netology.nework.model.EventType
 import ru.netology.nework.util.DateTimeFormatter
+import ru.netology.nework.util.ExternalMediaOpener
+import ru.netology.nework.util.MapOpener
+import ru.netology.nework.util.SimpleImageLoader
+import ru.netology.nework.util.StaticMapTileUrlResolver
 
 class EventDetailsFragment : Fragment(R.layout.fragment_event_details) {
 
     private var _binding: FragmentEventDetailsBinding? = null
-    private val binding get() = _binding!!
+    private val binding: FragmentEventDetailsBinding
+        get() = _binding ?: error("FragmentEventDetailsBinding is null")
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentEventDetailsBinding.bind(view)
 
-        val eventId = requireArguments().getLong("eventId")
-        val event = FakeRepository.getEventById(eventId) ?: return
+        val eventId = requireArguments().getLong(ARG_EVENT_ID)
 
-        binding.attachment.isVisible = event.attachment != null
-        binding.attachment.text = when (event.attachment?.type) {
-            AttachmentType.IMAGE -> getString(R.string.attachment_image)
-            AttachmentType.VIDEO -> getString(R.string.attachment_video)
-            AttachmentType.AUDIO -> getString(R.string.attachment_audio)
-            null -> ""
+        loadEvent(eventId)
+    }
+
+    private fun loadEvent(eventId: Long) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                NetworkProvider.eventsRepository.getEventById(eventId)
+            }.onSuccess { event ->
+                renderEvent(event)
+            }.onFailure { error ->
+                Log.e("EventDetailsFragment", "Event details loading error", error)
+
+                Toast.makeText(
+                    requireContext(),
+                    R.string.event_loading_error,
+                    Toast.LENGTH_SHORT,
+                ).show()
+
+                requireActivity().onBackPressedDispatcher.onBackPressed()
+            }
+        }
+    }
+
+    private fun renderEvent(event: Event) {
+        binding.attachmentImage.isVisible = event.attachment?.type == AttachmentType.IMAGE
+        binding.attachmentContainer.isVisible =
+            event.attachment?.type == AttachmentType.AUDIO ||
+                    event.attachment?.type == AttachmentType.VIDEO
+
+        when (event.attachment?.type) {
+            AttachmentType.IMAGE -> {
+                SimpleImageLoader.load(
+                    imageView = binding.attachmentImage,
+                    url = event.attachment.url,
+                )
+
+                binding.attachmentImage.setOnClickListener {
+                    ExternalMediaOpener.open(requireContext(), event.attachment)
+                }
+            }
+
+            AttachmentType.VIDEO -> {
+                binding.attachmentIcon.setImageResource(R.drawable.ic_video)
+                binding.attachment.text = getString(R.string.attachment_video)
+            }
+
+            AttachmentType.AUDIO -> {
+                binding.attachmentIcon.setImageResource(R.drawable.ic_audio)
+                binding.attachment.text = getString(R.string.attachment_audio)
+            }
+
+            null -> Unit
+        }
+
+        binding.attachmentContainer.setOnClickListener {
+            ExternalMediaOpener.open(requireContext(), event.attachment)
         }
 
         binding.eventType.text = when (event.type) {
@@ -65,19 +124,35 @@ class EventDetailsFragment : Fragment(R.layout.fragment_event_details) {
             event.authorJob ?: getString(R.string.looking_for_job),
         )
 
-        binding.map.text = if (event.coordinates != null) {
-            getString(
-                R.string.map_marker_format,
-                event.coordinates.latitude,
-                event.coordinates.longitude,
+        binding.mapContainer.isVisible = event.coordinates != null
+
+        event.coordinates?.let { coordinates ->
+            binding.mapText.text = getString(
+                R.string.location_selected_format,
+                coordinates.latitude,
+                coordinates.longitude,
             )
-        } else {
-            getString(R.string.no_coordinates)
+
+            SimpleImageLoader.load(
+                imageView = binding.mapImage,
+                url = StaticMapTileUrlResolver.resolve(
+                    latitude = coordinates.latitude,
+                    longitude = coordinates.longitude,
+                ),
+            )
+        }
+
+        binding.mapContainer.setOnClickListener {
+            MapOpener.open(requireContext(), event.coordinates)
         }
     }
 
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
+    }
+
+    private companion object {
+        const val ARG_EVENT_ID = "eventId"
     }
 }

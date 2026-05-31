@@ -1,21 +1,25 @@
 package ru.netology.nework.ui.events
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.checkbox.MaterialCheckBox
+import kotlinx.coroutines.launch
 import ru.netology.nework.R
-import ru.netology.nework.data.FakeRepository
+import ru.netology.nework.data.api.NetworkProvider
 import ru.netology.nework.databinding.FragmentSpeakersPickerBinding
 
 class SpeakersPickerFragment : Fragment() {
@@ -39,7 +43,7 @@ class SpeakersPickerFragment : Fragment() {
         setupToolbar()
         setupAppBarMenu()
         readArguments()
-        renderSpeakers()
+        loadSpeakers()
     }
 
     private fun setupToolbar() {
@@ -78,38 +82,52 @@ class SpeakersPickerFragment : Fragment() {
         selectedSpeakers.addAll(selected)
     }
 
-    private fun renderSpeakers() {
-        binding.speakersContainer.removeAllViews()
+    private fun loadSpeakers() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                NetworkProvider.usersRepository.getUsers()
+            }.onSuccess { users ->
+                binding.speakersContainer.removeAllViews()
 
-        FakeRepository.users.forEach { user ->
-            val login = "@${user.login}"
+                users.forEach { user ->
+                    val login = "@${user.login}"
 
-            val checkBox = MaterialCheckBox(requireContext()).apply {
-                text = getString(
-                    R.string.mentioned_user_item_format,
-                    user.name,
-                    login,
-                )
-                textSize = 16f
-                isChecked = login in selectedSpeakers
-                minHeight = resources.getDimensionPixelSize(R.dimen.mentioned_user_item_min_height)
-                setPadding(
-                    resources.getDimensionPixelSize(R.dimen.spacing_16),
-                    resources.getDimensionPixelSize(R.dimen.spacing_8),
-                    resources.getDimensionPixelSize(R.dimen.spacing_16),
-                    resources.getDimensionPixelSize(R.dimen.spacing_8),
-                )
+                    val checkBox = MaterialCheckBox(requireContext()).apply {
+                        text = getString(
+                            R.string.mentioned_user_item_format,
+                            user.name,
+                            login,
+                        )
+                        textSize = 16f
+                        isChecked = login in selectedSpeakers
+                        minHeight = resources.getDimensionPixelSize(R.dimen.mentioned_user_item_min_height)
+                        setPadding(
+                            resources.getDimensionPixelSize(R.dimen.spacing_16),
+                            resources.getDimensionPixelSize(R.dimen.spacing_8),
+                            resources.getDimensionPixelSize(R.dimen.spacing_16),
+                            resources.getDimensionPixelSize(R.dimen.spacing_8),
+                        )
 
-                setOnCheckedChangeListener { _, isChecked ->
-                    if (isChecked) {
-                        selectedSpeakers.add(login)
-                    } else {
-                        selectedSpeakers.remove(login)
+                        setOnCheckedChangeListener { _, isChecked ->
+                            if (isChecked) {
+                                selectedSpeakers.add(login)
+                            } else {
+                                selectedSpeakers.remove(login)
+                            }
+                        }
                     }
-                }
-            }
 
-            binding.speakersContainer.addView(checkBox)
+                    binding.speakersContainer.addView(checkBox)
+                }
+            }.onFailure { error ->
+                Log.e("SpeakersPickerFragment", "Speakers loading error", error)
+
+                Toast.makeText(
+                    requireContext(),
+                    R.string.users_loading_error,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
         }
     }
 

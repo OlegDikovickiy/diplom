@@ -1,6 +1,7 @@
 package ru.netology.nework.ui.users
 
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -8,12 +9,17 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.tabs.TabLayout
+import kotlinx.coroutines.launch
 import ru.netology.nework.R
 import ru.netology.nework.data.AppSession
-import ru.netology.nework.data.FakeRepository
+import ru.netology.nework.data.api.NetworkProvider
 import ru.netology.nework.databinding.FragmentMyProfileBinding
+import ru.netology.nework.model.Job
+import ru.netology.nework.model.Post
+import ru.netology.nework.model.User
 import ru.netology.nework.ui.posts.PostsAdapter
 
 class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
@@ -25,19 +31,18 @@ class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
     private lateinit var wallAdapter: PostsAdapter
     private lateinit var jobsAdapter: JobsAdapter
 
+    private var currentUser: User? = null
+    private var currentPosts: List<Post> = emptyList()
+    private var currentJobs: List<Job> = emptyList()
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentMyProfileBinding.bind(view)
-
-        val user = FakeRepository.getCurrentUser()
 
         (requireActivity() as AppCompatActivity).supportActionBar?.title =
             getString(R.string.my_profile)
 
-        binding.name.text = user.name
-        binding.login.text = getString(R.string.user_login_format, user.login)
-
         wallAdapter = PostsAdapter(
-            posts = FakeRepository.getPostsByAuthorName(user.name),
+            posts = emptyList(),
             isAuthenticated = AppSession.isAuthenticated,
             onPostClick = { post ->
                 findNavController().navigate(
@@ -46,8 +51,7 @@ class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
                 )
             },
             onLikeClick = { post ->
-                FakeRepository.likePost(post.id)
-                wallAdapter.submitList(FakeRepository.getPostsByAuthorName(user.name))
+                likePost(post)
             },
             onEditClick = { post ->
                 findNavController().navigate(
@@ -56,14 +60,12 @@ class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
                 )
             },
             onRemoveClick = { post ->
-                FakeRepository.removePost(post.id)
-                wallAdapter.submitList(FakeRepository.getPostsByAuthorName(user.name))
-                updateEmptyState()
+                removePost(post)
             },
         )
 
         jobsAdapter = JobsAdapter(
-            jobs = FakeRepository.getJobsByUserId(user.id),
+            jobs = emptyList(),
             onEditClick = { job ->
                 findNavController().navigate(
                     R.id.action_myProfileFragment_to_jobEditFragment,
@@ -100,7 +102,112 @@ class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
             },
         )
 
-        showWall()
+        loadProfile()
+    }
+
+    private fun loadProfile() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                val user = NetworkProvider.usersRepository.getUserById(AppSession.userId)
+                    ?: error("Current user not found")
+
+                val myPosts = NetworkProvider.postsRepository.getPosts()
+                    .filter { post ->
+                        post.ownedByMe || post.author == user.name
+                    }
+
+                val myJobs = NetworkProvider.jobsRepository.getMyJobs()
+
+                Triple(user, myPosts, myJobs)
+            }.onSuccess { result ->
+                val user = result.first
+                val posts = result.second
+                val jobs = result.third
+
+                currentUser = user
+                currentPosts = posts
+                currentJobs = jobs
+
+                renderUser(user)
+
+                if (binding.jobsList.isVisible) {
+                    showJobs()
+                } else {
+                    showWall()
+                }
+            }.onFailure { error ->
+                Log.e("MyProfileFragment", "Profile loading error", error)
+
+                Toast.makeText(
+                    requireContext(),
+                    R.string.profile_loading_error,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
+    }
+
+    private fun renderUser(user: User) {
+        binding.name.text = user.name
+        binding.login.text = getString(R.string.user_login_format, user.login)
+
+        (requireActivity() as AppCompatActivity).supportActionBar?.title =
+            getString(R.string.user_appbar_title_format, user.name, user.login)
+    }
+
+    private fun likePost(post: Post) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                NetworkProvider.postsRepository.likePost(post)
+            }.onSuccess { updatedPost ->
+                currentPosts = currentPosts.map { currentPost ->
+                    if (currentPost.id == updatedPost.id) {
+                        updatedPost
+                    } else {
+                        currentPost
+                    }
+                }
+
+                wallAdapter.submitList(currentPosts)
+            }.onFailure { error ->
+                Log.e("MyProfileFragment", "Post like error", error)
+
+                Toast.makeText(
+                    requireContext(),
+                    R.string.like_error,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
+    }
+
+    private fun removePost(post: Post) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                NetworkProvider.postsRepository.removePost(post.id)
+            }.onSuccess {
+                currentPosts = currentPosts.filter { currentPost ->
+                    currentPost.id != post.id
+                }
+
+                wallAdapter.submitList(currentPosts)
+                updateEmptyState()
+
+                Toast.makeText(
+                    requireContext(),
+                    R.string.post_removed_locally,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }.onFailure { error ->
+                Log.e("MyProfileFragment", "Post remove error", error)
+
+                Toast.makeText(
+                    requireContext(),
+                    R.string.remove_error,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
     }
 
     private fun confirmRemoveJob(jobId: Long) {
@@ -108,48 +215,61 @@ class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
             .setTitle(R.string.remove)
             .setMessage(R.string.remove_job_confirmation)
             .setPositiveButton(R.string.remove) { _, _ ->
-                FakeRepository.removeJob(jobId)
-                jobsAdapter.submitList(FakeRepository.getJobsByUserId(FakeRepository.getCurrentUser().id))
-                updateEmptyState()
-
-                Toast.makeText(
-                    requireContext(),
-                    R.string.job_removed_locally,
-                    Toast.LENGTH_SHORT,
-                ).show()
+                removeJob(jobId)
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
-    private fun showWall() {
-        val user = FakeRepository.getCurrentUser()
+    private fun removeJob(jobId: Long) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                NetworkProvider.jobsRepository.removeJob(jobId)
+            }.onSuccess { jobs ->
+                currentJobs = jobs
 
+                jobsAdapter.submitList(currentJobs)
+                updateEmptyState()
+
+                Toast.makeText(
+                    requireContext(),
+                    R.string.job_removed,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }.onFailure { error ->
+                Log.e("MyProfileFragment", "Job remove error", error)
+
+                Toast.makeText(
+                    requireContext(),
+                    R.string.job_remove_error,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
+    }
+
+    private fun showWall() {
         binding.wallList.visibility = View.VISIBLE
         binding.jobsList.visibility = View.GONE
         binding.addJob.visibility = View.GONE
 
-        wallAdapter.submitList(FakeRepository.getPostsByAuthorName(user.name))
+        wallAdapter.submitList(currentPosts)
         updateEmptyState()
     }
 
     private fun showJobs() {
-        val user = FakeRepository.getCurrentUser()
-
         binding.wallList.visibility = View.GONE
         binding.jobsList.visibility = View.VISIBLE
         binding.addJob.visibility = View.VISIBLE
 
-        jobsAdapter.submitList(FakeRepository.getJobsByUserId(user.id))
+        jobsAdapter.submitList(currentJobs)
         updateEmptyState()
     }
 
     private fun updateEmptyState() {
-        val user = FakeRepository.getCurrentUser()
-
         val isWallSelected = binding.wallList.isVisible
-        val wallIsEmpty = FakeRepository.getPostsByAuthorName(user.name).isEmpty()
-        val jobsAreEmpty = FakeRepository.getJobsByUserId(user.id).isEmpty()
+        val wallIsEmpty = currentPosts.isEmpty()
+        val jobsAreEmpty = currentJobs.isEmpty()
 
         binding.empty.visibility = when {
             isWallSelected && wallIsEmpty -> View.VISIBLE
@@ -171,12 +291,9 @@ class MyProfileFragment : Fragment(R.layout.fragment_my_profile) {
             return
         }
 
-        val user = FakeRepository.getCurrentUser()
+        wallAdapter.setAuthenticated(AppSession.isAuthenticated)
 
-        wallAdapter.submitList(FakeRepository.getPostsByAuthorName(user.name))
-        jobsAdapter.submitList(FakeRepository.getJobsByUserId(user.id))
-
-        updateEmptyState()
+        loadProfile()
     }
 
     override fun onDestroyView() {

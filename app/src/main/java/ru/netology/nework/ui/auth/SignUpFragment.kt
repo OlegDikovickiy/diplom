@@ -12,10 +12,17 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import retrofit2.HttpException
 import ru.netology.nework.R
-import ru.netology.nework.data.AppSession
+import ru.netology.nework.data.api.NetworkProvider
 import ru.netology.nework.databinding.FragmentSignUpBinding
 
 class SignUpFragment : Fragment() {
@@ -160,25 +167,82 @@ class SignUpFragment : Fragment() {
             return
         }
 
-        if (login == RESERVED_LOGIN) {
-            Toast.makeText(
-                requireContext(),
-                R.string.sign_up_bad_request,
-                Toast.LENGTH_SHORT,
-            ).show()
-            return
+        val avatarPart = selectedAvatarUri?.let { uri ->
+            createAvatarPart(uri)
         }
 
-        AppSession.isAuthenticated = true
+        setLoading(true)
 
-        Toast.makeText(
-            requireContext(),
-            R.string.sign_up_success,
-            Toast.LENGTH_SHORT,
-        ).show()
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                NetworkProvider.authRepository.signUp(
+                    login = login,
+                    password = password,
+                    name = name,
+                    avatar = avatarPart,
+                )
+            }.onSuccess {
+                setLoading(false)
 
-        requireActivity().invalidateOptionsMenu()
-        findNavController().navigateUp()
+                Toast.makeText(
+                    requireContext(),
+                    R.string.sign_up_success,
+                    Toast.LENGTH_SHORT,
+                ).show()
+
+                requireActivity().invalidateOptionsMenu()
+                findNavController().navigateUp()
+            }.onFailure { error ->
+                setLoading(false)
+
+                val messageRes = if (error is HttpException && error.code() == HTTP_BAD_REQUEST) {
+                    R.string.sign_up_bad_request
+                } else {
+                    R.string.sign_up_bad_request
+                }
+
+                Toast.makeText(
+                    requireContext(),
+                    messageRes,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
+    }
+
+    private fun createAvatarPart(uri: Uri): MultipartBody.Part? {
+        return try {
+            val mimeType = requireContext().contentResolver.getType(uri) ?: DEFAULT_IMAGE_MIME_TYPE
+            val fileName = getFileName(uri) ?: DEFAULT_AVATAR_FILE_NAME
+
+            val bytes = requireContext().contentResolver.openInputStream(uri)?.use { inputStream ->
+                inputStream.readBytes()
+            } ?: return null
+
+            val requestBody = bytes.toRequestBody(mimeType.toMediaTypeOrNull())
+
+            MultipartBody.Part.createFormData(
+                name = AVATAR_PART_NAME,
+                filename = fileName,
+                body = requestBody,
+            )
+        } catch (exception: Exception) {
+            binding.avatarError.text = getString(R.string.avatar_read_error)
+            binding.avatarError.visibility = View.VISIBLE
+            null
+        }
+    }
+
+    private fun setLoading(isLoading: Boolean) {
+        binding.loginLayout.isEnabled = !isLoading
+        binding.nameLayout.isEnabled = !isLoading
+        binding.passwordLayout.isEnabled = !isLoading
+        binding.repeatPasswordLayout.isEnabled = !isLoading
+        binding.avatarContainer.isEnabled = !isLoading
+        binding.signUpButton.isEnabled = !isLoading
+
+        // Если в layout нет progress — эта строка не нужна.
+        // Оставляем только отключение полей и кнопки.
     }
 
     private fun validateAvatar(uri: Uri): String? {
@@ -282,8 +346,11 @@ class SignUpFragment : Fragment() {
     }
 
     private companion object {
-        const val RESERVED_LOGIN = "test"
+        const val HTTP_BAD_REQUEST = 400
         const val MAX_AVATAR_SIZE = 2048
+        const val AVATAR_PART_NAME = "file"
+        const val DEFAULT_IMAGE_MIME_TYPE = "image/jpeg"
+        const val DEFAULT_AVATAR_FILE_NAME = "avatar.jpg"
 
         val ALLOWED_IMAGE_TYPES = setOf(
             "image/jpeg",

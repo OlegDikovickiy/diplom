@@ -7,9 +7,14 @@ import ru.netology.nework.databinding.ItemUserBinding
 import ru.netology.nework.model.User
 
 class UsersAdapter(
-    private val users: List<User>,
+    private var users: List<User>,
     private val onUserClick: (User) -> Unit,
 ) : RecyclerView.Adapter<UsersAdapter.UserViewHolder>() {
+
+    fun submitList(newUsers: List<User>) {
+        users = newUsers
+        notifyDataSetChanged()
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): UserViewHolder {
         val binding = ItemUserBinding.inflate(
@@ -17,14 +22,18 @@ class UsersAdapter(
             parent,
             false,
         )
-        return UserViewHolder(binding, onUserClick)
-    }
 
-    override fun getItemCount(): Int = users.size
+        return UserViewHolder(
+            binding = binding,
+            onUserClick = onUserClick,
+        )
+    }
 
     override fun onBindViewHolder(holder: UserViewHolder, position: Int) {
         holder.bind(users[position])
     }
+
+    override fun getItemCount(): Int = users.size
 
     class UserViewHolder(
         private val binding: ItemUserBinding,
@@ -32,11 +41,10 @@ class UsersAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(user: User) {
-            binding.avatar.text = user.name.firstOrNull()?.uppercase() ?: "?"
             binding.name.text = user.name
             binding.login.text = "@${user.login}"
 
-            binding.card.setOnClickListener {
+            binding.root.setOnClickListener {
                 onUserClick(user)
             }
         }

@@ -68,26 +68,17 @@
 
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/eventDate"
+        <ImageView
+            android:id="@+id/attachmentImage"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="180dp"
             android:layout_marginTop="12dp"
-            android:textStyle="bold"
-            tools:text="Дата проведения: 12.05.2024 18:00" />
-
-        <TextView
-            android:id="@+id/eventType"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            tools:text="Тип события: online" />
-
-        <TextView
-            android:id="@+id/content"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            tools:text="Описание события" />
+            android:background="@drawable/bg_attachment"
+            android:contentDescription="@string/attachment"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            tools:src="@drawable/bg_attachment"
+            tools:visibility="visible" />
 
         <LinearLayout
             android:id="@+id/attachmentContainer"
@@ -95,8 +86,13 @@
             android:layout_height="72dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_attachment"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
             android:gravity="center"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible">
 
             <ImageView
                 android:id="@+id/attachmentIcon"
@@ -114,6 +110,27 @@
                 tools:text="Видео" />
 
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/eventType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            tools:text="Тип события: online" />
+
+        <TextView
+            android:id="@+id/eventDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            tools:text="Дата проведения: 12.05.2024 18:00" />
+
+        <TextView
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            tools:text="Описание события" />
 
         <LinearLayout
             android:id="@+id/linkContainer"

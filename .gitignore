@@ -3,9 +3,21 @@ TODO.md
 reserve.md
 HELP.md
 
-# Local configuration
+# Local configuration and secrets
 local.properties
+*.properties.local
+.env
+.env.*
 app/google-services.json
+google-services.json
+secrets.properties
+apikey.properties
+
+# Signing keys
+*.jks
+*.keystore
+keystore.properties
+signing.properties
 
 # Gradle
 .gradle/
@@ -17,6 +29,12 @@ build/
 captures/
 .externalNativeBuild/
 .cxx/
+app/release/
+app/debug/
+*.apk
+*.aab
+*.ap_
+output-metadata.json
 
 # Android Studio / IntelliJ IDEA
 .idea/
@@ -24,6 +42,16 @@ captures/
 *.iml
 *.ipr
 out/
+
+# Kotlin / Java
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+
+# OS files
+.DS_Store
+Thumbs.db
 
 # STS
 .apt_generated/

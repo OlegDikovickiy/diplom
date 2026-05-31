@@ -12,15 +12,49 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/attachment"
+        <ImageView
+            android:id="@+id/attachmentImage"
             android:layout_width="match_parent"
-            android:layout_height="160dp"
+            android:layout_height="240dp"
             android:background="@drawable/bg_attachment"
+            android:contentDescription="@string/attachment"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            tools:src="@drawable/bg_attachment"
+            tools:visibility="visible" />
+
+        <LinearLayout
+            android:id="@+id/attachmentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:background="@drawable/bg_attachment"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
             android:gravity="center"
-            android:text="@string/attachment_image"
-            android:textStyle="bold"
-            tools:text="Фото" />
+            android:orientation="horizontal"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <ImageView
+                android:id="@+id/attachmentIcon"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:contentDescription="@string/attachment"
+                android:src="@drawable/ic_attach_file"
+                app:tint="@color/primary" />
+
+            <TextView
+                android:id="@+id/attachment"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:textColor="@color/on_surface"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                tools:text="Видео" />
+
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -57,7 +91,7 @@
                 android:lineSpacingExtra="2dp"
                 android:textColor="@color/on_surface"
                 android:textSize="16sp"
-                tools:text="Приглашаем вас на увлекательную лекцию о том, как правильно дрессировать котиков! Опытный кинолог расскажет вам о различных техниках и методах обучения." />
+                tools:text="Описание события" />
 
             <TextView
                 android:id="@+id/speakersTitle"
@@ -269,15 +303,53 @@
                 android:textSize="14sp"
                 tools:text="Последнее место работы: Образовательная платформа" />
 
-            <TextView
-                android:id="@+id/map"
+            <FrameLayout
+                android:id="@+id/mapContainer"
                 android:layout_width="match_parent"
                 android:layout_height="180dp"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_attachment"
-                android:gravity="center"
-                android:textColor="@color/on_surface_variant"
-                tools:text="Карта с маркером\n55.751244, 37.618423" />
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:id="@+id/mapImage"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/map_placeholder"
+                    android:scaleType="centerCrop"
+                    tools:src="@drawable/bg_attachment" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="#22FFFFFF" />
+
+                <ImageView
+                    android:id="@+id/mapMarker"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/location"
+                    android:src="@drawable/ic_location"
+                    app:tint="@color/primary" />
+
+                <TextView
+                    android:id="@+id/mapText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:background="#CCFFFFFF"
+                    android:gravity="center"
+                    android:padding="8dp"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="12sp"
+                    tools:text="55.751244, 37.618423" />
+
+            </FrameLayout>
 
         </LinearLayout>
 

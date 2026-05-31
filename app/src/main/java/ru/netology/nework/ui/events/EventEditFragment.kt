@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -21,10 +22,15 @@ import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import ru.netology.nework.R
-import ru.netology.nework.data.FakeRepository
+import ru.netology.nework.data.api.NetworkProvider
 import ru.netology.nework.databinding.BottomSheetEventOptionsBinding
 import ru.netology.nework.databinding.FragmentEventEditBinding
 import ru.netology.nework.model.Attachment
@@ -32,6 +38,8 @@ import ru.netology.nework.model.AttachmentType
 import ru.netology.nework.model.Coordinates
 import ru.netology.nework.model.EventType
 import ru.netology.nework.util.DateTimeFormatter
+import ru.netology.nework.util.SimpleImageLoader
+import java.io.ByteArrayOutputStream
 import java.util.Calendar
 
 class EventEditFragment : Fragment() {
@@ -164,32 +172,53 @@ class EventEditFragment : Fragment() {
     }
 
     private fun setupInitialEventData() {
-        if (eventId != NEW_EVENT_ID) {
-            val event = FakeRepository.getEventById(eventId) ?: return
-
-            binding.content.setText(event.content)
-
-            eventDatetime = event.datetime
-            eventType = event.type
-            link = event.link
-            selectedAttachment = event.attachment
-            selectedAttachmentName = event.attachment?.let { attachment ->
-                when (attachment.type) {
-                    AttachmentType.IMAGE -> getString(R.string.attachment_image)
-                    AttachmentType.VIDEO -> getString(R.string.attachment_video)
-                    AttachmentType.AUDIO -> getString(R.string.attachment_audio)
-                }
-            }
-
-            selectedCoordinates = event.coordinates
-            selectedSpeakers = event.speakers
+        if (eventId == NEW_EVENT_ID) {
+            updateEventOptionsInfo()
+            updateAttachmentInfo()
+            updateLocationInfo()
+            updateSpeakersInfo()
+            updateLinkInfo()
+            return
         }
 
-        updateEventOptionsInfo()
-        updateAttachmentInfo()
-        updateLocationInfo()
-        updateSpeakersInfo()
-        updateLinkInfo()
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                NetworkProvider.eventsRepository.getEventById(eventId)
+            }.onSuccess { event ->
+                binding.content.setText(event.content)
+
+                eventDatetime = event.datetime
+                eventType = event.type
+                link = event.link
+                selectedAttachment = event.attachment
+                selectedAttachmentName = event.attachment?.let { attachment ->
+                    when (attachment.type) {
+                        AttachmentType.IMAGE -> getString(R.string.attachment_image)
+                        AttachmentType.VIDEO -> getString(R.string.attachment_video)
+                        AttachmentType.AUDIO -> getString(R.string.attachment_audio)
+                    }
+                }
+
+                selectedCoordinates = event.coordinates
+                selectedSpeakers = event.speakers
+
+                updateEventOptionsInfo()
+                updateAttachmentInfo()
+                updateLocationInfo()
+                updateSpeakersInfo()
+                updateLinkInfo()
+            }.onFailure { error ->
+                Log.e("EventEditFragment", "Event loading for edit error", error)
+
+                Toast.makeText(
+                    requireContext(),
+                    R.string.event_loading_error,
+                    Toast.LENGTH_SHORT,
+                ).show()
+
+                findNavController().navigateUp()
+            }
+        }
     }
 
     private fun setupClickListeners() {
@@ -390,28 +419,126 @@ class EventEditFragment : Fragment() {
             return
         }
 
-        FakeRepository.saveEvent(
-            id = eventId,
-            content = content,
-            datetime = eventDatetime,
-            type = eventType,
-            link = link,
-            attachment = selectedAttachment,
-            speakers = selectedSpeakers,
-            coordinates = selectedCoordinates,
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                val attachmentForServer = uploadAttachmentIfNeeded()
+
+                NetworkProvider.eventsRepository.saveEvent(
+                    id = eventId,
+                    content = content,
+                    datetime = eventDatetime,
+                    type = eventType,
+                    link = link,
+                    attachment = attachmentForServer,
+                    speakers = selectedSpeakers,
+                    coordinates = selectedCoordinates,
+                )
+            }.onSuccess {
+                Toast.makeText(
+                    requireContext(),
+                    if (eventId == NEW_EVENT_ID) {
+                        R.string.event_created
+                    } else {
+                        R.string.event_saved
+                    },
+                    Toast.LENGTH_SHORT,
+                ).show()
+
+                findNavController().navigateUp()
+            }.onFailure { error ->
+                Log.e("EventEditFragment", "Event save error", error)
+
+                Toast.makeText(
+                    requireContext(),
+                    R.string.event_save_error,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
+    }
+
+    private suspend fun uploadAttachmentIfNeeded(): Attachment? {
+        val attachment = selectedAttachment ?: return null
+
+        val isLocalAttachment = attachment.url.startsWith("content://") ||
+                attachment.url.startsWith("file://") ||
+                attachment.url.startsWith("local://")
+
+        if (!isLocalAttachment) {
+            return attachment
+        }
+
+        val mediaPart = when {
+            attachment.url == CAMERA_ATTACHMENT_URL && selectedCameraBitmap != null -> {
+                createCameraMediaPart(selectedCameraBitmap ?: return null)
+            }
+
+            attachment.url.startsWith("content://") || attachment.url.startsWith("file://") -> {
+                createUriMediaPart(Uri.parse(attachment.url), attachment.type)
+            }
+
+            else -> null
+        } ?: return null
+
+        val uploadedMediaId = NetworkProvider.mediaRepository.uploadMedia(mediaPart)
+
+        return Attachment(
+            url = uploadedMediaId,
+            type = attachment.type,
         )
+    }
 
-        Toast.makeText(
-            requireContext(),
-            if (eventId == NEW_EVENT_ID) {
-                R.string.event_created_locally
-            } else {
-                R.string.event_saved_locally
-            },
-            Toast.LENGTH_SHORT,
-        ).show()
+    private fun createCameraMediaPart(bitmap: Bitmap): MultipartBody.Part {
+        val outputStream = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, outputStream)
 
-        findNavController().navigateUp()
+        val requestBody = outputStream
+            .toByteArray()
+            .toRequestBody("image/jpeg".toMediaTypeOrNull())
+
+        return MultipartBody.Part.createFormData(
+            name = MEDIA_PART_NAME,
+            filename = CAMERA_FILE_NAME,
+            body = requestBody,
+        )
+    }
+
+    private fun createUriMediaPart(
+        uri: Uri,
+        type: AttachmentType,
+    ): MultipartBody.Part? {
+        val mimeType = requireContext().contentResolver.getType(uri)
+            ?: type.defaultMimeType()
+
+        val fileName = getFileName(uri) ?: type.defaultFileName()
+
+        val bytes = requireContext().contentResolver.openInputStream(uri)?.use { inputStream ->
+            inputStream.readBytes()
+        } ?: return null
+
+        val requestBody = bytes.toRequestBody(mimeType.toMediaTypeOrNull())
+
+        return MultipartBody.Part.createFormData(
+            name = MEDIA_PART_NAME,
+            filename = fileName,
+            body = requestBody,
+        )
+    }
+
+    private fun AttachmentType.defaultMimeType(): String {
+        return when (this) {
+            AttachmentType.IMAGE -> "image/jpeg"
+            AttachmentType.VIDEO -> "video/mp4"
+            AttachmentType.AUDIO -> "audio/mpeg"
+        }
+    }
+
+    private fun AttachmentType.defaultFileName(): String {
+        return when (this) {
+            AttachmentType.IMAGE -> "image.jpg"
+            AttachmentType.VIDEO -> "video.mp4"
+            AttachmentType.AUDIO -> "audio.mp3"
+        }
     }
 
     private fun updateEventOptionsInfo() {
@@ -447,8 +574,16 @@ class EventEditFragment : Fragment() {
                 val cameraBitmap = selectedCameraBitmap
                 if (cameraBitmap != null) {
                     binding.attachmentPreview.setImageBitmap(cameraBitmap)
-                } else {
+                } else if (
+                    attachment.url.startsWith("content://") ||
+                    attachment.url.startsWith("file://")
+                ) {
                     binding.attachmentPreview.setImageURI(Uri.parse(attachment.url))
+                } else {
+                    SimpleImageLoader.load(
+                        imageView = binding.attachmentPreview,
+                        url = attachment.url,
+                    )
                 }
             }
 
@@ -593,5 +728,9 @@ class EventEditFragment : Fragment() {
 
         const val DAY_IN_MILLIS = 86_400_000L
         const val CAMERA_ATTACHMENT_URL = "local://camera-photo"
+
+        const val MEDIA_PART_NAME = "file"
+        const val CAMERA_FILE_NAME = "camera-photo.jpg"
+        const val JPEG_QUALITY = 90
     }
 }

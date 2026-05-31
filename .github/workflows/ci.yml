@@ -22,11 +22,18 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Create local.properties
+        run: |
+          echo "API_KEY=${API_KEY}" > local.properties
+          echo "BASE_URL=http://94.228.125.136:8080/" >> local.properties
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+
       - name: Grant execute permission for Gradle
         run: chmod +x ./gradlew
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug
+        run: ./gradlew clean assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

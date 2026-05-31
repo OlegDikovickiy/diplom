@@ -2,6 +2,7 @@ package ru.netology.nework
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -15,11 +16,13 @@ import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
+import kotlinx.coroutines.launch
 import ru.netology.nework.data.AppSession
-import ru.netology.nework.data.FakeRepository
+import ru.netology.nework.data.api.NetworkProvider
 import ru.netology.nework.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
@@ -76,13 +79,13 @@ class MainActivity : AppCompatActivity() {
 
             when (destination.id) {
                 R.id.postDetailsFragment -> {
-                    val postId = arguments?.getLong("postId") ?: 0L
-                    currentShareText = FakeRepository.getPostById(postId)?.content
+                    val postId = arguments?.getLong(ARG_POST_ID) ?: 0L
+                    loadPostShareText(postId)
                 }
 
                 R.id.eventDetailsFragment -> {
-                    val eventId = arguments?.getLong("eventId") ?: 0L
-                    currentShareText = FakeRepository.getEventById(eventId)?.content
+                    val eventId = arguments?.getLong(ARG_EVENT_ID) ?: 0L
+                    loadEventShareText(eventId)
                 }
             }
 
@@ -125,6 +128,40 @@ class MainActivity : AppCompatActivity() {
                 binding.bottomNavigation.height
             } else {
                 0
+            }
+        }
+    }
+
+    private fun loadPostShareText(postId: Long) {
+        if (postId == 0L) {
+            return
+        }
+
+        lifecycleScope.launch {
+            runCatching {
+                NetworkProvider.postsRepository.getPostById(postId).content
+            }.onSuccess { content ->
+                currentShareText = content
+                invalidateOptionsMenu()
+            }.onFailure { error ->
+                Log.e("MainActivity", "Post share content loading error", error)
+            }
+        }
+    }
+
+    private fun loadEventShareText(eventId: Long) {
+        if (eventId == 0L) {
+            return
+        }
+
+        lifecycleScope.launch {
+            runCatching {
+                NetworkProvider.eventsRepository.getEventById(eventId).content
+            }.onSuccess { content ->
+                currentShareText = content
+                invalidateOptionsMenu()
+            }.onFailure { error ->
+                Log.e("MainActivity", "Event share content loading error", error)
             }
         }
     }
@@ -178,8 +215,10 @@ class MainActivity : AppCompatActivity() {
             }
 
             R.id.signOut -> {
-                AppSession.isAuthenticated = false
+                NetworkProvider.authRepository.signOut()
+
                 Toast.makeText(this, R.string.sign_out, Toast.LENGTH_SHORT).show()
+
                 invalidateOptionsMenu()
                 true
             }
@@ -207,5 +246,10 @@ class MainActivity : AppCompatActivity() {
                 getString(R.string.share),
             ),
         )
+    }
+
+    private companion object {
+        const val ARG_POST_ID = "postId"
+        const val ARG_EVENT_ID = "eventId"
     }
 }

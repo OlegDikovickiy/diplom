@@ -1,4 +1,4 @@
-package ru.netology.nework.ui.posts
+package ru.netology.nework.ui.location
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -15,6 +15,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import ru.netology.nework.R
 import ru.netology.nework.databinding.FragmentLocationPickerBinding
+import ru.netology.nework.util.SimpleImageLoader
+import ru.netology.nework.util.StaticMapTileUrlResolver
 
 class LocationPickerFragment : Fragment() {
 
@@ -22,9 +24,9 @@ class LocationPickerFragment : Fragment() {
     private val binding: FragmentLocationPickerBinding
         get() = _binding ?: error("FragmentLocationPickerBinding is null")
 
-    private var isLocationSelected: Boolean = false
-    private var latitude: Double = TEST_LATITUDE
-    private var longitude: Double = TEST_LONGITUDE
+    private var selected = false
+    private var latitude = TEST_LATITUDE
+    private var longitude = TEST_LONGITUDE
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -39,20 +41,8 @@ class LocationPickerFragment : Fragment() {
         setupToolbar()
         setupAppBarMenu()
         readArguments()
-        updateLocationInfo()
-
-        binding.mapPlaceholder.setOnClickListener {
-            selectTestLocation()
-        }
-
-        binding.selectLocationButton.setOnClickListener {
-            selectTestLocation()
-        }
-
-        binding.clearLocationButton.setOnClickListener {
-            isLocationSelected = false
-            updateLocationInfo()
-        }
+        setupClickListeners()
+        renderLocation()
     }
 
     private fun setupToolbar() {
@@ -86,20 +76,40 @@ class LocationPickerFragment : Fragment() {
     }
 
     private fun readArguments() {
-        isLocationSelected = requireArguments().getBoolean(ARG_LOCATION_SELECTED, false)
-        latitude = requireArguments().getDouble(ARG_LOCATION_LATITUDE, TEST_LATITUDE)
-        longitude = requireArguments().getDouble(ARG_LOCATION_LONGITUDE, TEST_LONGITUDE)
+        selected = arguments?.getBoolean(ARG_LOCATION_SELECTED, false) ?: false
+        latitude = arguments?.getDouble(ARG_LOCATION_LATITUDE, TEST_LATITUDE) ?: TEST_LATITUDE
+        longitude = arguments?.getDouble(ARG_LOCATION_LONGITUDE, TEST_LONGITUDE) ?: TEST_LONGITUDE
     }
 
-    private fun selectTestLocation() {
-        isLocationSelected = true
-        latitude = TEST_LATITUDE
-        longitude = TEST_LONGITUDE
-        updateLocationInfo()
+    private fun setupClickListeners() {
+        binding.mapPlaceholder.setOnClickListener {
+            selected = true
+            renderLocation()
+        }
+
+        binding.selectLocationButton.setOnClickListener {
+            selected = true
+            latitude = TEST_LATITUDE
+            longitude = TEST_LONGITUDE
+            renderLocation()
+        }
+
+        binding.clearLocationButton.setOnClickListener {
+            selected = false
+            renderLocation()
+        }
     }
 
-    private fun updateLocationInfo() {
-        binding.locationStatus.text = if (isLocationSelected) {
+    private fun renderLocation() {
+        SimpleImageLoader.load(
+            imageView = binding.mapImage,
+            url = StaticMapTileUrlResolver.resolve(
+                latitude = latitude,
+                longitude = longitude,
+            ),
+        )
+
+        binding.locationStatus.text = if (selected) {
             getString(
                 R.string.location_selected_format,
                 latitude,
@@ -108,13 +118,30 @@ class LocationPickerFragment : Fragment() {
         } else {
             getString(R.string.location_not_selected)
         }
+
+        binding.locationIcon.alpha = if (selected) {
+            SELECTED_MARKER_ALPHA
+        } else {
+            NOT_SELECTED_MARKER_ALPHA
+        }
     }
 
     private fun saveLocation() {
-        findNavController().previousBackStackEntry?.savedStateHandle?.apply {
-            set(KEY_LOCATION_SELECTED, isLocationSelected)
-            set(KEY_LOCATION_LATITUDE, latitude)
-            set(KEY_LOCATION_LONGITUDE, longitude)
+        findNavController().previousBackStackEntry?.savedStateHandle?.set(
+            KEY_LOCATION_SELECTED,
+            selected,
+        )
+
+        if (selected) {
+            findNavController().previousBackStackEntry?.savedStateHandle?.set(
+                KEY_LOCATION_LATITUDE,
+                latitude,
+            )
+
+            findNavController().previousBackStackEntry?.savedStateHandle?.set(
+                KEY_LOCATION_LONGITUDE,
+                longitude,
+            )
         }
 
         findNavController().navigateUp()
@@ -136,5 +163,8 @@ class LocationPickerFragment : Fragment() {
 
         const val TEST_LATITUDE = 55.751244
         const val TEST_LONGITUDE = 37.618423
+
+        const val SELECTED_MARKER_ALPHA = 1.0f
+        const val NOT_SELECTED_MARKER_ALPHA = 0.45f
     }
 }

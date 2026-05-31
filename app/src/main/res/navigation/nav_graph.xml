@@ -100,7 +100,7 @@
 
     <fragment
         android:id="@+id/locationPickerFragment"
-        android:name="ru.netology.nework.ui.posts.LocationPickerFragment"
+        android:name="ru.netology.nework.ui.location.LocationPickerFragment"
         android:label="@string/choose_location"
         tools:layout="@layout/fragment_location_picker" />
 

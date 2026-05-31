@@ -6,10 +6,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import kotlinx.coroutines.launch
+import retrofit2.HttpException
 import ru.netology.nework.R
-import ru.netology.nework.data.AppSession
+import ru.netology.nework.data.api.NetworkProvider
 import ru.netology.nework.databinding.FragmentSignInBinding
 
 class SignInFragment : Fragment() {
@@ -17,11 +21,6 @@ class SignInFragment : Fragment() {
     private var _binding: FragmentSignInBinding? = null
     private val binding: FragmentSignInBinding
         get() = _binding ?: error("FragmentSignInBinding is null")
-
-    private companion object {
-        const val TEST_LOGIN = "test"
-        const val TEST_PASSWORD = "123456"
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -87,29 +86,56 @@ class SignInFragment : Fragment() {
             return
         }
 
-        if (login != TEST_LOGIN || password != TEST_PASSWORD) {
-            Toast.makeText(
-                requireContext(),
-                R.string.sign_in_bad_request,
-                Toast.LENGTH_SHORT,
-            ).show()
-            return
+        setLoading(true)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                NetworkProvider.authRepository.signIn(
+                    login = login,
+                    password = password,
+                )
+            }.onSuccess {
+                setLoading(false)
+
+                Toast.makeText(
+                    requireContext(),
+                    R.string.sign_in_success,
+                    Toast.LENGTH_SHORT,
+                ).show()
+
+                requireActivity().invalidateOptionsMenu()
+                findNavController().navigateUp()
+            }.onFailure { error ->
+                setLoading(false)
+
+                val messageRes = if (error is HttpException && error.code() == HTTP_BAD_REQUEST) {
+                    R.string.sign_in_bad_request
+                } else {
+                    R.string.sign_in_bad_request
+                }
+
+                Toast.makeText(
+                    requireContext(),
+                    messageRes,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
         }
+    }
 
-        AppSession.isAuthenticated = true
-
-        Toast.makeText(
-            requireContext(),
-            R.string.sign_in_success,
-            Toast.LENGTH_SHORT,
-        ).show()
-
-        requireActivity().invalidateOptionsMenu()
-        findNavController().navigateUp()
+    private fun setLoading(isLoading: Boolean) {
+        binding.signInButton.isEnabled = !isLoading
+        binding.loginLayout.isEnabled = !isLoading
+        binding.passwordLayout.isEnabled = !isLoading
+        binding.signUpLink.isEnabled = !isLoading
     }
 
     override fun onDestroyView() {
         _binding = null
         super.onDestroyView()
+    }
+
+    private companion object {
+        const val HTTP_BAD_REQUEST = 400
     }
 }

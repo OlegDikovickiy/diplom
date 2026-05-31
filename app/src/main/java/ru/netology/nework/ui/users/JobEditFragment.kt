@@ -2,6 +2,7 @@ package ru.netology.nework.ui.users
 
 import android.app.DatePickerDialog
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -14,11 +15,12 @@ import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import kotlinx.coroutines.launch
 import ru.netology.nework.R
-import ru.netology.nework.data.FakeRepository
+import ru.netology.nework.data.api.NetworkProvider
 import ru.netology.nework.databinding.FragmentJobEditBinding
-import ru.netology.nework.model.Job
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -88,20 +90,39 @@ class JobEditFragment : Fragment() {
     }
 
     private fun setupInitialData() {
-        val job = FakeRepository.getJobById(jobId)
-
-        if (job != null) {
-            binding.company.setText(job.company)
-            binding.position.setText(job.position)
-            binding.link.setText(job.link.orEmpty())
-
-            startDate = job.start
-            finishDate = job.finish
+        if (jobId == NEW_JOB_ID) {
+            binding.currentJob.isChecked = true
+            updateDateInfo()
+            return
         }
 
-        binding.currentJob.isChecked = finishDate == null
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                NetworkProvider.jobsRepository.getMyJobById(jobId)
+                    ?: error("Job not found")
+            }.onSuccess { job ->
+                binding.company.setText(job.company)
+                binding.position.setText(job.position)
+                binding.link.setText(job.link.orEmpty())
 
-        updateDateInfo()
+                startDate = job.start
+                finishDate = job.finish
+
+                binding.currentJob.isChecked = finishDate == null
+
+                updateDateInfo()
+            }.onFailure { error ->
+                Log.e("JobEditFragment", "Job loading error", error)
+
+                Toast.makeText(
+                    requireContext(),
+                    R.string.job_loading_error,
+                    Toast.LENGTH_SHORT,
+                ).show()
+
+                findNavController().navigateUp()
+            }
+        }
     }
 
     private fun setupClickListeners() {
@@ -204,31 +225,38 @@ class JobEditFragment : Fragment() {
             return
         }
 
-        val currentUser = FakeRepository.getCurrentUser()
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                NetworkProvider.jobsRepository.saveJob(
+                    id = jobId,
+                    company = company,
+                    position = position,
+                    start = startDate,
+                    finish = finishDate,
+                    link = link,
+                )
+            }.onSuccess {
+                Toast.makeText(
+                    requireContext(),
+                    if (jobId == NEW_JOB_ID) {
+                        R.string.job_created
+                    } else {
+                        R.string.job_saved
+                    },
+                    Toast.LENGTH_SHORT,
+                ).show()
 
-        FakeRepository.saveJob(
-            Job(
-                id = jobId,
-                userId = currentUser.id,
-                company = company,
-                position = position,
-                start = startDate,
-                finish = finishDate,
-                link = link,
-            ),
-        )
+                findNavController().navigateUp()
+            }.onFailure { error ->
+                Log.e("JobEditFragment", "Job save error", error)
 
-        Toast.makeText(
-            requireContext(),
-            if (jobId == NEW_JOB_ID) {
-                R.string.job_created_locally
-            } else {
-                R.string.job_saved_locally
-            },
-            Toast.LENGTH_SHORT,
-        ).show()
-
-        findNavController().navigateUp()
+                Toast.makeText(
+                    requireContext(),
+                    R.string.job_save_error,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
     }
 
     private fun formatDate(timestamp: Long): String {

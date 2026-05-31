@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/background"
     android:padding="16dp"
-    tools:context=".ui.posts.LocationPickerFragment">
+    tools:context=".ui.location.LocationPickerFragment">
 
     <FrameLayout
         android:id="@+id/mapPlaceholder"
@@ -25,23 +25,26 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
+            android:id="@+id/mapImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/map_placeholder"
+            android:scaleType="centerCrop"
+            tools:src="@drawable/bg_attachment" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#22FFFFFF" />
+
+        <ImageView
             android:id="@+id/locationIcon"
             android:layout_width="64dp"
             android:layout_height="64dp"
             android:layout_gravity="center"
             android:contentDescription="@string/location"
             android:src="@drawable/ic_location"
-            app:tint="@color/on_surface_variant" />
-
-        <TextView
-            android:id="@+id/mapText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal|bottom"
-            android:layout_marginBottom="24dp"
-            android:text="@string/map_placeholder"
-            android:textColor="@color/on_surface_variant"
-            android:textSize="16sp" />
+            app:tint="@color/primary" />
 
     </FrameLayout>
 
